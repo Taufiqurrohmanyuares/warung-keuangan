@@ -131,3 +131,15 @@ export function validateStrongPassword(password: string): string | null {
   }
   return null
 }
+
+/**
+ * Validasi URL atau data URL gambar produk (maks ~200 KB base64) untuk mencegah XSS & payload besar.
+ */
+export function isValidProductImageUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (trimmed.length === 0 || trimmed.length > 220_000) return false
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) return true
+  if (/^https:\/\/[^\s]+$/i.test(trimmed) && trimmed.length <= 2048) return true
+  return false
+}

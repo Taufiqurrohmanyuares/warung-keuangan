@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { isNonNegativeFiniteNumber, isValidUUID } from '@/lib/security'
+import { isNonNegativeFiniteNumber, isValidProductImageUrl, isValidUUID } from '@/lib/security'
 
 // GET: Ambil daftar produk (opsional ?barcode=xxx untuk cari 1 produk lewat scan)
 export async function GET(request: Request) {
@@ -43,6 +43,7 @@ export async function POST(request: Request) {
     const price = Number(body.price ?? 0)
     const costPrice = body.cost_price !== undefined && body.cost_price !== '' ? Number(body.cost_price) : 0
     const barcode = body.barcode ? String(body.barcode).trim().slice(0, 64) : null
+    const rawImage = body.image_url
 
     if (!name) {
       return NextResponse.json({ error: 'Nama produk wajib diisi' }, { status: 400 })
@@ -50,18 +51,26 @@ export async function POST(request: Request) {
     if (!isNonNegativeFiniteNumber(stock) || !isNonNegativeFiniteNumber(price) || !isNonNegativeFiniteNumber(costPrice)) {
       return NextResponse.json({ error: 'Stok, harga jual, dan harga modal tidak boleh negatif' }, { status: 400 })
     }
+    if (rawImage !== undefined && rawImage !== null && rawImage !== '' && !isValidProductImageUrl(rawImage)) {
+      return NextResponse.json({ error: 'Format atau ukuran foto produk tidak valid' }, { status: 400 })
+    }
+
+    const insertPayload: Record<string, any> = {
+      user_id: user.id,
+      name,
+      stock: Math.floor(stock),
+      unit: unit || 'pcs',
+      price,
+      barcode,
+      cost_price: costPrice,
+    }
+    if (rawImage) {
+      insertPayload.image_url = String(rawImage).trim()
+    }
 
     const { data, error } = await supabase
       .from('products')
-      .insert([{
-        user_id: user.id,
-        name,
-        stock: Math.floor(stock),
-        unit: unit || 'pcs',
-        price,
-        barcode,
-        cost_price: costPrice,
-      }])
+      .insert([insertPayload])
       .select()
       .single()
 

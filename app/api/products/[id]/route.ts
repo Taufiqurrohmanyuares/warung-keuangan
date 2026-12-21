@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { isNonNegativeFiniteNumber, isValidUUID } from '@/lib/security'
+import { isNonNegativeFiniteNumber, isValidProductImageUrl, isValidUUID } from '@/lib/security'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -14,7 +14,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body = await request.json()
-    const { stock, barcode, cost_price, price, name, unit } = body
+    const { stock, barcode, cost_price, price, name, unit, image_url } = body
 
     const updates: Record<string, any> = {}
     if (stock !== undefined) {
@@ -47,6 +47,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       const cleanUnit = String(unit).trim().slice(0, 32)
       if (!cleanUnit) return NextResponse.json({ error: 'Satuan produk wajib diisi' }, { status: 400 })
       updates.unit = cleanUnit
+    }
+    if (image_url !== undefined) {
+      if (image_url === null || image_url === '') {
+        updates.image_url = null
+      } else if (!isValidProductImageUrl(image_url)) {
+        return NextResponse.json({ error: 'Format atau ukuran foto produk tidak valid' }, { status: 400 })
+      } else {
+        updates.image_url = String(image_url).trim()
+      }
     }
 
     if (Object.keys(updates).length === 0) {

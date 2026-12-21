@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import DashboardShell from '@/components/DashboardShell'
 import { Stempel, useStempel } from '@/components/Stempel'
 import { ReceiptModal } from '@/components/Receipt'
+import ProductAvatar from '@/components/ProductAvatar'
 import {
   Search, Plus, Minus, Trash2, ShoppingCart, Package, Loader2,
   ScanBarcode, Banknote, QrCode, ChevronLeft, Check,
@@ -16,6 +17,7 @@ type Product = {
   unit: string
   price: number
   barcode?: string | null
+  image_url?: string | null
 }
 
 type CartItem = {
@@ -343,13 +345,16 @@ export default function KasirPage() {
                     key={p.id}
                     onClick={() => addToCart(p)}
                     disabled={p.stock <= 0}
-                    className="bg-card border border-ln rounded-[16px] p-3.5 text-left shadow-sm hover:border-br hover:bg-so/40 transition-all disabled:opacity-40 disabled:hover:border-ln disabled:hover:bg-card flex flex-col justify-between"
+                    className="bg-card border border-ln rounded-xl p-3 text-left shadow-sm hover:border-br hover:bg-so/40 transition-all disabled:opacity-40 disabled:hover:border-ln disabled:hover:bg-card flex flex-col justify-between"
                   >
-                    <div>
-                      <p className="text-[13px] font-bold text-ink leading-snug mb-1 line-clamp-2">{p.name}</p>
-                      <p className="text-[12px] font-bold text-br">{formatRupiah(p.price)}</p>
+                    <div className="flex items-start gap-2.5">
+                      <ProductAvatar name={p.name} imageUrl={p.image_url} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-bold text-ink leading-snug mb-0.5 line-clamp-2">{p.name}</p>
+                        <p className="text-[12px] font-bold text-br font-mono tabular-nums">{formatRupiah(p.price)}</p>
+                      </div>
                     </div>
-                    <div className="mt-2 pt-2 border-t border-ln/60 flex items-center justify-between">
+                    <div className="mt-2.5 pt-2 border-t border-ln/60 flex items-center justify-between">
                       <span className={`text-[11px] font-bold ${p.stock <= 3 ? 'text-rd' : 'text-mu'}`}>
                         Stok: {p.stock} {p.unit}
                       </span>

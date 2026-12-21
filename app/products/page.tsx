@@ -3,9 +3,11 @@
 import { useEffect, useState, useTransition, useMemo } from 'react'
 import DashboardShell from '@/components/DashboardShell'
 import { Stempel, useStempel } from '@/components/Stempel'
+import ProductAvatar from '@/components/ProductAvatar'
+import { compressProductImage } from '@/lib/image'
 import {
   Package, Trash2, PlusCircle, MinusCircle, Search, ChevronLeft, ChevronRight,
-  SlidersHorizontal, Boxes, AlertTriangle, Wallet, PackagePlus, Barcode, Pencil, Check, X, Loader2, Plus,
+  SlidersHorizontal, Boxes, AlertTriangle, Wallet, PackagePlus, Barcode, Pencil, Check, X, Loader2, Plus, Camera,
 } from 'lucide-react'
 import { LOW_STOCK_THRESHOLD } from '@/lib/supabase/constants'
 
@@ -17,6 +19,7 @@ type Product = {
   price: number
   cost_price?: number | null
   barcode?: string | null
+  image_url?: string | null
 }
 
 const COMMON_UNITS = ['pcs', 'dus', 'renceng', 'bungkus', 'botol', 'kg', 'gram', 'liter', 'sachet']
@@ -41,6 +44,9 @@ export default function ProductsPage() {
   const [price, setPrice] = useState('')
   const [costPrice, setCostPrice] = useState('')
   const [barcode, setBarcode] = useState('')
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  const [compressingImage, setCompressingImage] = useState(false)
+  const [uploadingPhotoId, setUploadingPhotoId] = useState<string | null>(null)
   
   // State untuk Modal Tambah Barang Baru
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -116,11 +122,12 @@ export default function ProductsPage() {
           price: Number(price) || 0,
           cost_price: Number(costPrice) || 0,
           barcode: barcode.trim() || null,
+          ...(imageUrl ? { image_url: imageUrl } : {}),
         }),
       })
 
       if (res.ok) {
-        setName(''); setStock(''); setPrice(''); setCostPrice(''); setUnit('pcs'); setBarcode('')
+        setName(''); setStock(''); setPrice(''); setCostPrice(''); setUnit('pcs'); setBarcode(''); setImageUrl(null)
         setIsModalOpen(false)
         stempel.show('Ditambahkan')
         await fetchProducts()
@@ -129,6 +136,47 @@ export default function ProductsPage() {
         alert(result?.error || 'Gagal menambah produk')
       }
     })
+  }
+
+  async function handleSelectNewImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setCompressingImage(true)
+    try {
+      const compressed = await compressProductImage(file)
+      setImageUrl(compressed)
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memproses gambar')
+    } finally {
+      setCompressingImage(false)
+    }
+  }
+
+  async function handleUpdateProductPhoto(id: string, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setUploadingPhotoId(id)
+    try {
+      const compressed = await compressProductImage(file)
+      const res = await fetch(`/api/products/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_url: compressed }),
+      })
+      if (res.ok) {
+        setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, image_url: compressed } : p)))
+        stempel.show('Foto diperbarui')
+      } else {
+        const result = await res.json().catch(() => null)
+        alert(result?.error || 'Gagal menyimpan foto. Pastikan kolom image_url sudah ditambahkan di Supabase.')
+      }
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memproses foto')
+    } finally {
+      setUploadingPhotoId(null)
+    }
   }
 
   async function handleSaveBarcode(id: string) {
@@ -335,12 +383,34 @@ export default function ProductsPage() {
                       className={`bg-card border border-ln rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:border-br/50 transition-all ${isDeleting ? 'opacity-50' : ''}`}
                     >
                       <div>
-                        <div className="flex justify-between items-start gap-2 mb-2">
-                          <div>
-                            <h3 className="font-bold text-ink text-[15px] leading-snug mb-0.5">{p.name}</h3>
-                            <p className="text-[13px] font-bold text-br">
-                              {Number(p.price) > 0 ? formatRupiah(Number(p.price)) : 'Harga belum diatur'}
-                            </p>
+                        <div className="flex justify-between items-start gap-2.5 mb-2.5">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <label
+                              title="Ubah foto produk"
+                              className="relative group cursor-pointer shrink-0"
+                            >
+                              <ProductAvatar name={p.name} imageUrl={p.image_url} size="md" />
+                              <span className="absolute inset-0 rounded-xl bg-ink/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                {uploadingPhotoId === p.id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                  <Camera className="w-4 h-4" />
+                                )}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => handleUpdateProductPhoto(p.id, e)}
+                                className="hidden"
+                                disabled={uploadingPhotoId === p.id}
+                              />
+                            </label>
+                            <div className="min-w-0">
+                              <h3 className="font-bold text-ink text-[15px] leading-snug mb-0.5 truncate">{p.name}</h3>
+                              <p className="text-[13px] font-bold text-br font-mono tabular-nums">
+                                {Number(p.price) > 0 ? formatRupiah(Number(p.price)) : 'Harga belum diatur'}
+                              </p>
+                            </div>
                           </div>
                           {p.stock <= LOW_STOCK_THRESHOLD && (
                             <span className="px-2 py-0.5 bg-rs text-rd text-[10px] uppercase font-extrabold rounded-md shrink-0 border border-rd/20">
@@ -564,6 +634,37 @@ export default function ProductsPage() {
               </div>
 
               <form onSubmit={handleAdd} className="space-y-4">
+                {/* Foto Produk (Opsional) */}
+                <div className="flex items-center gap-3.5 p-3 rounded-xl bg-bg/60 border border-ln">
+                  <ProductAvatar name={name || 'Produk'} imageUrl={imageUrl} size="lg" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-ink">Foto Produk <span className="text-mu font-medium">(Opsional)</span></p>
+                    <p className="text-[11px] text-mu mt-0.5">Otomatis dikompres agar ringan. Kosongkan jika tidak perlu.</p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-ln text-xs font-semibold text-ink hover:border-br/50 hover:text-br cursor-pointer transition-colors">
+                        {compressingImage ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                        {compressingImage ? 'Memproses...' : imageUrl ? 'Ganti Foto' : 'Pilih Foto'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleSelectNewImage}
+                          className="hidden"
+                          disabled={compressingImage}
+                        />
+                      </label>
+                      {imageUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setImageUrl(null)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rd hover:bg-rs transition-colors"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-bold text-ink mb-1.5">Nama barang</label>
                   <input
