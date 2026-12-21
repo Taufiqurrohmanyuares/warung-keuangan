@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isValidUUID } from '@/lib/security'
 
 export async function GET() {
   const supabase = await createClient()
@@ -28,13 +29,14 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await request.json()
-  if (!body.name || !['income', 'expense'].includes(body.type)) {
+  const cleanName = typeof body.name === 'string' ? body.name.trim().slice(0, 80) : ''
+  if (!cleanName || !['income', 'expense'].includes(body.type)) {
     return NextResponse.json({ error: 'name dan type wajib diisi' }, { status: 400 })
   }
 
   const { data, error } = await supabase
     .from('categories')
-    .insert({ user_id: user.id, name: body.name, type: body.type })
+    .insert({ user_id: user.id, name: cleanName, type: body.type })
     .select()
     .single()
 
@@ -53,8 +55,8 @@ export async function DELETE(request: Request) {
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
 
-  if (!id) {
-    return NextResponse.json({ error: 'ID kategori wajib disertakan' }, { status: 400 })
+  if (!isValidUUID(id)) {
+    return NextResponse.json({ error: 'ID kategori tidak valid' }, { status: 400 })
   }
 
   const { error } = await supabase

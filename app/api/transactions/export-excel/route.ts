@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import ExcelJS from 'exceljs'
 import { todayWIB } from '@/lib/date'
+import { checkRateLimit, isValidDateStr, sanitizeSpreadsheetCell } from '@/lib/security'
 
 
 export async function GET(request: NextRequest) {
@@ -14,9 +15,21 @@ export async function GET(request: NextRequest) {
   
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  const rl = checkRateLimit(`export-excel:${user.id}`, 10, 60_000)
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak permintaan ekspor. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    )
+  }
+
   const { searchParams } = new URL(request.url)
   const from = searchParams.get('from')
   const to = searchParams.get('to')
+
+  if ((from && !isValidDateStr(from)) || (to && !isValidDateStr(to))) {
+    return NextResponse.json({ error: 'Format tanggal tidak valid (gunakan YYYY-MM-DD)' }, { status: 400 })
+  }
 
   let query = supabase
     .from('transactions')
@@ -33,7 +46,7 @@ export async function GET(request: NextRequest) {
 
   // ===== Susun workbook Excel =====
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Buku Warung'
+  workbook.creator = 'WarungPOS'
   workbook.created = new Date()
 
   const sheet = workbook.addWorksheet('Riwayat Transaksi', {
@@ -51,7 +64,7 @@ export async function GET(request: NextRequest) {
   // Styling header
   const headerRow = sheet.getRow(1)
   headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } }
-  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF5B4FE5' } }
+  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0284C7' } }
   headerRow.alignment = { vertical: 'middle' }
   headerRow.height = 22
 
@@ -69,8 +82,8 @@ export async function GET(request: NextRequest) {
     const row = sheet.addRow({
       tanggal: new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(t.occurred_at)),
       tipe: isIncome ? 'Pemasukan' : 'Pengeluaran',
-      kategori: categoryName,
-      catatan: t.note ?? '-',
+      kategori: sanitizeSpreadsheetCell(categoryName),
+      catatan: sanitizeSpreadsheetCell(t.note ?? '-'),
       nominal: Number(t.amount),
     })
 
@@ -99,7 +112,7 @@ export async function GET(request: NextRequest) {
 
   const rowNet = sheet.addRow({ kategori: 'Saldo Bersih', nominal: totalIncome - totalExpense })
   rowNet.getCell('kategori').font = { bold: true }
-  rowNet.getCell('nominal').font = { bold: true, color: { argb: 'FF5B4FE5' } }
+  rowNet.getCell('nominal').font = { bold: true, color: { argb: 'FF0284C7' } }
   rowNet.getCell('nominal').numFmt = '#,##0'
   rowNet.getCell('nominal').alignment = { horizontal: 'right' }
 

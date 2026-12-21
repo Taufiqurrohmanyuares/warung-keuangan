@@ -7,16 +7,17 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-manrope)', 'Manrope', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
-        income: '#16a34a',
-        expense: '#dc2626',
+        income: 'var(--br)',
+        expense: 'var(--rd)',
         surface: 'var(--card)',
         primary: {
-          DEFAULT: '#5B4FE5',
-          light: '#EEF0FE',
-          dark: '#4A3FD1',
+          DEFAULT: 'var(--br)',
+          light: 'var(--so)',
+          dark: 'var(--dk)',
         },
         brand: {
           DEFAULT: 'var(--br)',

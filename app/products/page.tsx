@@ -244,7 +244,7 @@ export default function ProductsPage() {
           </div>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 bg-br hover:brightness-110 text-white px-4 py-2.5 rounded-[14px] text-[14px] font-bold transition-all shadow-[0_6px_14px_rgba(30,155,80,0.25)] shrink-0"
+            className="flex items-center justify-center gap-2 bg-br hover:bg-dk text-white px-4 py-2.5 rounded-[14px] text-[14px] font-bold transition-all shrink-0"
           >
             <Plus className="w-4 h-4" /> Tambah Barang
           </button>
@@ -252,7 +252,7 @@ export default function ProductsPage() {
 
         {/* ===================== RINGKASAN (KPI) ===================== */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-          <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm">
+          <div className="bg-card border border-ln rounded-xl p-4 shadow-sm">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-mu uppercase tracking-wider">Jenis Barang</span>
               <div className="w-8 h-8 rounded-[10px] bg-so text-br flex items-center justify-center"><Boxes className="w-4 h-4" /></div>
@@ -260,7 +260,7 @@ export default function ProductsPage() {
             <p className="text-[20px] font-extrabold text-ink">{summary.totalJenis} Jenis</p>
           </div>
 
-          <div className={`rounded-[18px] p-4 shadow-sm border ${summary.stokTipis > 0 ? 'bg-rs border-rd/30' : 'bg-card border-ln'}`}>
+          <div className={`rounded-xl p-4 shadow-sm border ${summary.stokTipis > 0 ? 'bg-rs border-rd/30' : 'bg-card border-ln'}`}>
             <div className="flex items-center justify-between mb-1.5">
               <span className={`text-xs font-bold uppercase tracking-wider ${summary.stokTipis > 0 ? 'text-rd' : 'text-mu'}`}>Stok Tipis</span>
               <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center ${summary.stokTipis > 0 ? 'bg-rd text-white' : 'bg-so text-br'}`}>
@@ -270,7 +270,7 @@ export default function ProductsPage() {
             <p className={`text-[20px] font-extrabold ${summary.stokTipis > 0 ? 'text-rd' : 'text-ink'}`}>{summary.stokTipis} Barang</p>
           </div>
 
-          <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm">
+          <div className="bg-card border border-ln rounded-xl p-4 shadow-sm">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs font-bold text-mu uppercase tracking-wider">Total Nilai Stok</span>
               <div className="w-8 h-8 rounded-[10px] bg-so text-br flex items-center justify-center"><Wallet className="w-4 h-4" /></div>
@@ -283,7 +283,7 @@ export default function ProductsPage() {
         <div className="space-y-4">
 
           {/* Filter & Pencarian */}
-          <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+          <div className="bg-card border border-ln rounded-xl p-4 shadow-sm flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mu w-4 h-4" />
               <input
@@ -312,11 +312,11 @@ export default function ProductsPage() {
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="animate-pulse bg-card border border-ln h-44 rounded-[18px] w-full"></div>
+                <div key={i} className="animate-pulse bg-card border border-ln h-44 rounded-xl w-full"></div>
               ))}
             </div>
           ) : paginatedProducts.length === 0 ? (
-            <div className="bg-card border border-ln rounded-[18px] py-16 flex flex-col items-center justify-center text-center px-4">
+            <div className="bg-card border border-ln rounded-xl py-16 flex flex-col items-center justify-center text-center px-4">
               <Package className="h-10 w-10 text-mu mb-2 opacity-40" />
               <p className="text-ink font-bold text-sm">Tidak ada barang ditemukan</p>
               <p className="text-mu text-xs mt-1">Coba sesuaikan kata kunci pencarian atau tambah barang baru.</p>
@@ -332,7 +332,7 @@ export default function ProductsPage() {
                   return (
                     <div
                       key={p.id}
-                      className={`bg-card border border-ln rounded-[18px] p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:border-br/50 transition-all ${isDeleting ? 'opacity-50' : ''}`}
+                      className={`bg-card border border-ln rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:border-br/50 transition-all ${isDeleting ? 'opacity-50' : ''}`}
                     >
                       <div>
                         <div className="flex justify-between items-start gap-2 mb-2">
@@ -505,7 +505,7 @@ export default function ProductsPage() {
                             />
                             <button
                               onClick={() => handleBulkRestock(p.id)}
-                              className="bg-br hover:brightness-110 text-white px-3.5 py-2 rounded-[10px] text-xs font-bold transition-all shadow-sm"
+                              className="bg-br hover:bg-dk text-white px-3.5 py-2 rounded-[10px] text-xs font-bold transition-all shadow-sm"
                             >
                               Tambah
                             </button>
@@ -524,7 +524,7 @@ export default function ProductsPage() {
               </div>
 
               {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-5 bg-card border border-ln p-4 rounded-[18px] shadow-sm">
+                <div className="flex items-center justify-between mt-5 bg-card border border-ln p-4 rounded-xl shadow-sm">
                   <button
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage((p) => p - 1)}
@@ -552,7 +552,7 @@ export default function ProductsPage() {
         {/* ===================== MODAL TAMBAH BARANG BARU ===================== */}
         {isModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-card border border-ln rounded-[22px] w-full max-w-lg p-6 shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-card border border-ln rounded-xl w-full max-w-lg p-6 shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between mb-5 pb-3 border-b border-ln">
                 <h2 className="text-[18px] font-extrabold text-ink m-0">Tambah Barang Baru</h2>
                 <button 
@@ -650,7 +650,7 @@ export default function ProductsPage() {
                 <button
                   type="submit"
                   disabled={isPending || !name.trim()}
-                  className="w-full mt-2 bg-br hover:brightness-110 text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 flex justify-center items-center gap-2 shadow-[0_6px_14px_rgba(30,155,80,0.25)]"
+                  className="w-full mt-2 bg-br hover:bg-dk text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 flex justify-center items-center gap-2"
                 >
                   {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   {isPending ? 'Menyimpan...' : 'Simpan Barang'}

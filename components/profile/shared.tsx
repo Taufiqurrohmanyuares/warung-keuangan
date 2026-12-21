@@ -16,7 +16,7 @@ export function SectionCard({
   children, className = '',
 }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-white rounded-2xl shadow-sm p-6 sm:p-8 space-y-5 ${className}`}>
+    <div className={`bg-card border border-ln rounded-xl p-6 sm:p-7 space-y-5 ${className}`}>
       {children}
     </div>
   )
@@ -27,12 +27,12 @@ export function Field({
 }: { label: string; icon?: React.ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">{label}</label>
+      <label className="block text-[11px] font-bold text-mu uppercase tracking-wider mb-1.5">{label}</label>
       <div className="relative">
-        {icon && <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted">{icon}</div>}
+        {icon && <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-mu">{icon}</div>}
         <input
           {...props}
-          className={`w-full ${icon ? 'pl-10' : 'pl-4'} pr-4 py-3 bg-lavender/50 border border-transparent rounded-xl text-sm font-medium text-ink outline-none focus:border-primary focus:bg-white transition-colors`}
+          className={`w-full ${icon ? 'pl-10' : 'pl-3.5'} pr-3.5 py-2.5 bg-bg/50 border border-ln rounded-lg text-sm font-medium text-ink outline-none focus:border-br focus:bg-card transition-colors`}
         />
       </div>
     </div>
@@ -44,11 +44,11 @@ export function TextAreaField({
 }: { label: string; icon?: React.ReactNode } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <div>
-      <label className="block text-xs font-bold text-muted uppercase tracking-wider mb-1.5">{label}</label>
+      <label className="block text-[11px] font-bold text-mu uppercase tracking-wider mb-1.5">{label}</label>
       <textarea
         {...props}
         rows={3}
-        className="w-full px-4 py-3 bg-lavender/50 border border-transparent rounded-xl text-sm font-medium text-ink outline-none focus:border-primary focus:bg-white transition-colors resize-none"
+        className="w-full px-3.5 py-2.5 bg-bg/50 border border-ln rounded-lg text-sm font-medium text-ink outline-none focus:border-br focus:bg-card transition-colors resize-none"
       />
     </div>
   )
@@ -60,18 +60,18 @@ export function ToggleRow({
   return (
     <div className="flex items-center justify-between gap-3 py-1">
       <div className="flex items-start gap-3">
-        <div className="p-2 bg-primary-light text-primary rounded-lg mt-0.5">{icon}</div>
+        <div className="p-2 bg-so text-br rounded-lg mt-0.5">{icon}</div>
         <div>
           <p className="text-sm font-semibold text-ink">{label}</p>
-          {description && <p className="text-xs text-muted mt-0.5">{description}</p>}
+          {description && <p className="text-xs text-mu mt-0.5">{description}</p>}
         </div>
       </div>
       <button
         type="button"
         onClick={() => onChange(!checked)}
-        className={`shrink-0 w-11 h-6 rounded-full transition-colors relative ${checked ? 'bg-primary' : 'bg-borderc'}`}
+        className={`shrink-0 w-11 h-6 rounded-full transition-colors relative ${checked ? 'bg-br' : 'bg-ln'}`}
       >
-        <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+        <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-card rounded-full shadow-sm transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
       </button>
     </div>
   )
@@ -84,10 +84,10 @@ export function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold border transition-colors ${
         variant === 'danger'
-          ? 'bg-red-50 text-red-600 hover:bg-red-100'
-          : 'bg-lavender/60 text-ink hover:bg-lavender'
+          ? 'bg-rs border-rd/15 text-rd hover:bg-rd hover:text-white'
+          : 'bg-bg/50 border-ln text-ink hover:bg-so hover:border-br/30'
       }`}
     >
       {icon}
@@ -101,13 +101,13 @@ export function MenuListItem({
   icon, iconBg, title, description, href, onClick,
 }: { icon: React.ReactNode; iconBg: string; title: string; description: string; href?: string; onClick?: () => void }) {
   const content = (
-    <div className="flex items-center gap-4 px-4 py-4 hover:bg-lavender/50 active:bg-lavender transition-colors rounded-xl group cursor-pointer">
-      <div className={`p-2.5 rounded-xl ${iconBg} shrink-0`}>{icon}</div>
+    <div className="flex items-center gap-3.5 px-4 py-3.5 hover:bg-bg/70 active:bg-bg transition-colors rounded-lg group cursor-pointer">
+      <div className={`p-2.5 rounded-lg ${iconBg} shrink-0`}>{icon}</div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-ink">{title}</p>
-        <p className="text-xs text-muted truncate">{description}</p>
+        <p className="text-xs text-mu truncate">{description}</p>
       </div>
-      <ChevronRight className="w-4 h-4 text-borderc group-hover:text-muted group-hover:translate-x-0.5 transition-all shrink-0" />
+      <ChevronRight className="w-4 h-4 text-mu/60 group-hover:text-ink group-hover:translate-x-0.5 transition-all shrink-0" />
     </div>
   )
 
@@ -127,25 +127,25 @@ export function SettingsLayout({
   footer?: React.ReactNode
 }) {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 w-full">
+    <div className="w-full">
       <SubPageHeader title={title} subtitle={subtitle} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <div className="lg:col-span-2 bg-card border border-ln rounded-xl p-6 sm:p-7 space-y-6">
           {children}
           {footer && <div className="pt-4">{footer}</div>}
         </div>
 
         {tip && (
           <div className="lg:col-span-1 space-y-4">
-            <div className="bg-primary-light rounded-2xl p-6">
+            <div className="bg-card border border-ln border-l-[3px] border-l-br rounded-xl p-5">
               {tipTitle && (
-                <div className="flex items-center gap-3 mb-3 text-primary font-bold">
+                <div className="flex items-center gap-2.5 mb-2.5 text-ink font-bold text-sm">
                   {tipIcon}
                   <span>{tipTitle}</span>
                 </div>
               )}
-              <p className="text-sm text-ink/70 leading-relaxed">{tip}</p>
+              <p className="text-[13px] text-mu leading-relaxed">{tip}</p>
             </div>
           </div>
         )}

@@ -226,7 +226,7 @@ export default function TransactionsPage() {
           {/* ===================== KOLOM KIRI: FORM INPUT ===================== */}
           {/* PERBAIKAN: Mengubah "sticky top-6" menjadi "lg:sticky lg:top-6" agar tidak ngambang di HP */}
           <div className="lg:col-span-1 lg:sticky lg:top-6">
-            <form onSubmit={handleSubmit(onSubmit as any)} className="bg-card border border-ln shadow-sm rounded-[18px] p-5">
+            <form onSubmit={handleSubmit(onSubmit as any)} className="bg-card border border-ln shadow-sm rounded-xl p-5">
               
               {/* Pilihan Tipe Transaksi */}
               <div className="flex p-1 bg-bg border border-ln rounded-[14px] mb-5">
@@ -307,7 +307,7 @@ export default function TransactionsPage() {
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full mt-5 bg-br hover:brightness-110 text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 flex justify-center items-center gap-2 shadow-[0_6px_14px_rgba(30,155,80,0.25)]"
+                className="w-full mt-5 bg-br hover:bg-dk text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 flex justify-center items-center gap-2"
               >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 {isPending ? 'Menyimpan...' : 'Simpan Transaksi'}
@@ -318,7 +318,7 @@ export default function TransactionsPage() {
           {/* ===================== KOLOM KANAN: DAFTAR & FILTER ===================== */}
           <div className="lg:col-span-2 space-y-4">
             
-            <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm space-y-3">
+            <div className="bg-card border border-ln rounded-xl p-4 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-[15px] font-bold text-ink m-0">Riwayat Transaksi</h2>
                 <span className="text-xs font-semibold text-mu">Total {displayedTransactions.length} data</span>
@@ -378,7 +378,7 @@ export default function TransactionsPage() {
                 ))}
               </div>
             ) : displayedTransactions.length === 0 ? (
-              <div className="bg-card border border-ln rounded-[18px] py-14 flex flex-col items-center justify-center text-center px-4">
+              <div className="bg-card border border-ln rounded-xl py-14 flex flex-col items-center justify-center text-center px-4">
                 <Wallet className="h-10 w-10 text-mu mb-2 opacity-40" />
                 <p className="text-ink font-bold text-sm">Tidak ada riwayat transaksi</p>
                 <p className="text-mu text-xs mt-1">Belum ada data yang cocok dengan filter atau pencarian Anda.</p>

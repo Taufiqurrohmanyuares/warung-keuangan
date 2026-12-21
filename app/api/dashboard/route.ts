@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { todayWIB, monthRangeStr } from '@/lib/date'
+import { isValidMonthStr } from '@/lib/security'
 
 function getMonthRange(monthParam: string | null) {
   // monthParam format: "2026-07". Kalau tidak ada, pakai bulan berjalan (WIB).
@@ -20,6 +21,9 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url)
     const monthParam = searchParams.get('month') // format "2026-07"
+    if (monthParam && !isValidMonthStr(monthParam)) {
+      return NextResponse.json({ error: 'Format bulan tidak valid (gunakan YYYY-MM)' }, { status: 400 })
+    }
     const { from, to } = getMonthRange(monthParam)
 
     // 1. Ambil transaksi HANYA di bulan yang dipilih

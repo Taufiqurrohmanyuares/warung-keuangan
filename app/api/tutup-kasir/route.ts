@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { todayWIB } from '@/lib/date'
+import { isNonNegativeFiniteNumber, isValidDateStr } from '@/lib/security'
 
 // GET: Ringkasan kas untuk tanggal tertentu (default hari ini) + riwayat penutupan terakhir
 export async function GET(request: NextRequest) {
@@ -11,6 +12,9 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url)
     const date = searchParams.get('date') || todayWIB()
+    if (!isValidDateStr(date)) {
+      return NextResponse.json({ error: 'Format tanggal tidak valid' }, { status: 400 })
+    }
 
     // Kalau tanggal ini sudah pernah ditutup, langsung kembalikan datanya
     const { data: existingClosing } = await supabase
@@ -76,13 +80,40 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json()
     const date: string = body.date || todayWIB()
-    const openingCash = Number(body.opening_cash) || 0
-    const countedCash = Number(body.counted_cash) || 0
-    const cashSales = Number(body.cash_sales) || 0
-    const qrisSales = Number(body.qris_sales) || 0
-    const cashExpenses = Number(body.cash_expenses) || 0
-    const transactionCount = Number(body.transaction_count) || 0
-    const note: string | null = body.note?.trim() || null
+    if (!isValidDateStr(date)) {
+      return NextResponse.json({ error: 'Format tanggal tidak valid' }, { status: 400 })
+    }
+
+    const openingCash = Number(body.opening_cash ?? 0)
+    const countedCash = Number(body.counted_cash ?? 0)
+    if (!isNonNegativeFiniteNumber(openingCash) || !isNonNegativeFiniteNumber(countedCash)) {
+      return NextResponse.json({ error: 'Nominal kas awal dan kas fisik tidak boleh negatif' }, { status: 400 })
+    }
+
+    // Hitung ulang angka penjualan & pengeluaran langsung di server (anti manipulasi client)
+    const { data: transactions, error: txError } = await supabase
+      .from('transactions')
+      .select('type, amount, payment_method')
+      .eq('user_id', user.id)
+      .eq('occurred_at', date)
+      .eq('is_voided', false)
+
+    if (txError) throw txError
+
+    const cashSales = (transactions || [])
+      .filter((t) => t.type === 'income' && (t.payment_method || 'cash') === 'cash')
+      .reduce((sum, t) => sum + Number(t.amount), 0)
+
+    const qrisSales = (transactions || [])
+      .filter((t) => t.type === 'income' && t.payment_method === 'qris')
+      .reduce((sum, t) => sum + Number(t.amount), 0)
+
+    const cashExpenses = (transactions || [])
+      .filter((t) => t.type === 'expense')
+      .reduce((sum, t) => sum + Number(t.amount), 0)
+
+    const transactionCount = (transactions || []).length
+    const note: string | null = typeof body.note === 'string' ? body.note.trim().slice(0, 500) || null : null
 
     const expectedCash = openingCash + cashSales - cashExpenses
     const difference = countedCash - expectedCash
@@ -127,7 +158,9 @@ export async function DELETE(request: NextRequest) {
 
     const { searchParams } = new URL(request.url)
     const date = searchParams.get('date')
-    if (!date) return NextResponse.json({ error: 'Tanggal wajib diisi' }, { status: 400 })
+    if (!date || !isValidDateStr(date)) {
+      return NextResponse.json({ error: 'Format tanggal tidak valid' }, { status: 400 })
+    }
 
     const { error } = await supabase
       .from('cash_closings')

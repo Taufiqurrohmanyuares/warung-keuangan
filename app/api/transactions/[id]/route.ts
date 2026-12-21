@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isValidUUID } from '@/lib/security'
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+  if (!isValidUUID(id)) {
+    return NextResponse.json({ error: 'ID transaksi tidak valid' }, { status: 400 })
+  }
   const supabase = await createClient()
   const {
     data: { user },
@@ -30,6 +34,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+  if (!isValidUUID(id)) {
+    return NextResponse.json({ error: 'ID transaksi tidak valid' }, { status: 400 })
+  }
   const supabase = await createClient()
   const {
     data: { user },
@@ -37,7 +44,7 @@ export async function PATCH(
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await request.json().catch(() => ({}))
-  const reason: string | null = body.reason?.trim() || null
+  const reason: string | null = typeof body.reason === 'string' ? body.reason.trim().slice(0, 200) || null : null
 
   const { error } = await supabase.rpc('void_transaction', {
     p_user_id: user.id,

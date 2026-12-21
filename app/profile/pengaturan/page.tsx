@@ -1,155 +1,173 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import DashboardShell from '@/components/DashboardShell'
-import { createClient } from '@/lib/supabase/client'
-import { MenuListItem } from '@/components/profile/shared'
-import { Store, ReceiptText, BookUser, Wallet, Mail, CalendarDays, Settings, ShieldCheck, Info, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
+import DashboardShell from '@/components/DashboardShell'
+import { SettingsLayout, ToggleRow } from '@/components/profile/shared'
+import {
+  ArrowLeft, Sun, Moon, Monitor, ReceiptText, Bell, Download,
+  Loader2, SlidersHorizontal, CheckCircle2, AlertCircle,
+} from 'lucide-react'
 
-function formatRupiah(n: number) {
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
-}
+type ThemeMode = 'system' | 'light' | 'dark'
 
-export default function ProfileHubPage() {
-  const supabase = createClient()
-  const [loading, setLoading] = useState(true)
-  const [email, setEmail] = useState('')
-  const [joinedAt, setJoinedAt] = useState('')
-  const [namaToko, setNamaToko] = useState('')
-  const [namaPemilik, setNamaPemilik] = useState('')
-  const [stats, setStats] = useState({ totalTx: 0, totalDebts: 0, incomeThisMonth: 0 })
+export default function PengaturanPage() {
+  const [theme, setTheme] = useState<ThemeMode>('system')
+  const [autoReceipt, setAutoReceipt] = useState(true)
+  const [lowStockAlert, setLowStockAlert] = useState(true)
+  const [exporting, setExporting] = useState(false)
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
-    async function loadData() {
-      try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) { setLoading(false); return }
-
-        setEmail(user.email || '')
-        setJoinedAt(user.created_at || '')
-
-        const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-        if (profile) {
-          setNamaToko(profile.nama_toko || '')
-          setNamaPemilik(profile.full_name || '')
-        }
-
-        const firstDayOfMonth = new Date()
-        firstDayOfMonth.setDate(1)
-        const firstDayStr = firstDayOfMonth.toISOString().split('T')[0]
-
-        const [{ count: txCount }, { count: debtCount }, { data: incomeRows }] = await Promise.all([
-          supabase.from('transactions').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-          supabase.from('debts').select('*', { count: 'exact', head: true }).eq('user_id', user.id).neq('status', 'paid'),
-          supabase.from('transactions').select('amount').eq('user_id', user.id).eq('type', 'income').gte('occurred_at', firstDayStr),
-        ])
-
-        setStats({
-          totalTx: txCount || 0,
-          totalDebts: debtCount || 0,
-          incomeThisMonth: (incomeRows || []).reduce((s, r: any) => s + Number(r.amount || 0), 0),
-        })
-      } catch (error) {
-        console.error("Gagal memuat profil:", error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
+    const savedTheme = (localStorage.getItem('warungpos_theme') as ThemeMode) || 'system'
+    setTheme(savedTheme)
+    setAutoReceipt(localStorage.getItem('warungpos_auto_receipt') !== 'false')
+    setLowStockAlert(localStorage.getItem('warungpos_low_stock_alert') !== 'false')
   }, [])
 
-  const formattedJoinDate = joinedAt
-    ? new Date(joinedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-    : '-'
+  function applyTheme(next: ThemeMode) {
+    setTheme(next)
+    localStorage.setItem('warungpos_theme', next)
+    if (next === 'system') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', next)
+    }
+  }
+
+  function handleToggleReceipt(val: boolean) {
+    setAutoReceipt(val)
+    localStorage.setItem('warungpos_auto_receipt', String(val))
+  }
+
+  function handleToggleStock(val: boolean) {
+    setLowStockAlert(val)
+    localStorage.setItem('warungpos_low_stock_alert', String(val))
+  }
+
+  async function handleBackupExcel() {
+    setExporting(true)
+    setFeedback(null)
+    try {
+      const res = await fetch('/api/transactions/export-excel')
+      if (!res.ok) throw new Error('Gagal membuat file cadangan')
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      const today = new Date().toISOString().split('T')[0]
+      a.download = `Cadangan-WarungPOS-${today}.xlsx`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
+      setFeedback({ type: 'success', text: 'File cadangan Excel berhasil diunduh.' })
+    } catch (err: any) {
+      setFeedback({ type: 'error', text: err.message || 'Gagal mengunduh cadangan data.' })
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const themeOptions: { id: ThemeMode; label: string; icon: typeof Sun }[] = [
+    { id: 'light', label: 'Terang', icon: Sun },
+    { id: 'dark', label: 'Gelap', icon: Moon },
+    { id: 'system', label: 'Otomatis', icon: Monitor },
+  ]
 
   return (
     <DashboardShell>
-      <div className="w-full pb-16 lg:pb-10">
-
-        {/* ===================== HEADER ===================== */}
-        <div className="mb-6">
-          <h1 className="text-[24px] font-extrabold tracking-tight text-ink m-0">Profil & Akun</h1>
-          <p className="text-mu mt-1 text-[14px]">Informasi warung dan pengaturan sistem</p>
+      <div className="w-full pb-14 lg:pb-8">
+        <div className="mb-5">
+          <Link
+            href="/profile"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-mu hover:text-ink bg-card hover:bg-bg px-3.5 py-2 rounded-lg border border-ln transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Kembali ke Profil
+          </Link>
         </div>
 
-        {/* ===================== KARTU PROFIL UTAMA ===================== */}
-        <div className="bg-card border border-ln rounded-[22px] p-6 sm:p-7 shadow-sm mb-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-            <div className="w-20 h-20 bg-br text-white rounded-[20px] flex items-center justify-center font-extrabold text-3xl shadow-[0_6px_14px_rgba(30,155,80,0.25)] shrink-0">
-              {(namaToko || namaPemilik || email || 'W').charAt(0).toUpperCase()}
-            </div>
-            <div className="space-y-1">
-              <h2 className="text-[20px] font-extrabold text-ink">{namaToko || 'Nama Warung Anda'}</h2>
-              <p className="text-mu text-sm font-semibold">{namaPemilik || 'Pemilik Warung'}</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-mu pt-1">
-                <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-br" /> {email}</span>
-                <span className="flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5 text-br" /> Bergabung {formattedJoinDate}</span>
-              </div>
+        <SettingsLayout
+          title="Pengaturan Sistem"
+          subtitle="Sesuaikan tampilan aplikasi, perilaku kasir, dan cadangan data"
+          tipTitle="Cadangkan Secara Berkala"
+          tipIcon={<SlidersHorizontal className="w-4 h-4 text-br" />}
+          tip="Anda dapat mengunduh seluruh riwayat transaksi ke format Excel kapan saja sebagai arsip pembukuan bulanan atau tahunan."
+        >
+          {/* Tema Tampilan */}
+          <div className="pb-6 border-b border-ln">
+            <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider mb-3">Tampilan Aplikasi</h2>
+            <div className="grid grid-cols-3 gap-2.5">
+              {themeOptions.map(({ id, label, icon: Icon }) => {
+                const active = theme === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => applyTheme(id)}
+                    className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-xl border text-[13px] font-semibold transition-all ${
+                      active
+                        ? 'bg-so border-br text-br font-bold'
+                        : 'bg-bg/50 border-ln text-mu hover:text-ink hover:bg-bg'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
-          {/* Statistik Ringkas */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-ln">
-            <div className="bg-bg border border-ln rounded-[16px] p-4 flex items-center gap-4">
-              <div className="w-10 h-10 bg-so text-br rounded-[12px] flex items-center justify-center shrink-0"><ReceiptText className="w-5 h-5" /></div>
-              <div>
-                <p className="text-[11px] font-bold text-mu uppercase tracking-wider mb-0.5">Total Transaksi</p>
-                <p className="text-[16px] font-extrabold text-ink leading-tight">{stats.totalTx} Catatan</p>
-              </div>
-            </div>
-            <div className="bg-bg border border-ln rounded-[16px] p-4 flex items-center gap-4">
-              <div className="w-10 h-10 bg-so text-br rounded-[12px] flex items-center justify-center shrink-0"><BookUser className="w-5 h-5" /></div>
-              <div>
-                <p className="text-[11px] font-bold text-mu uppercase tracking-wider mb-0.5">Kasbon Aktif</p>
-                <p className="text-[16px] font-extrabold text-ink leading-tight">{stats.totalDebts} Orang</p>
-              </div>
-            </div>
-            <div className="bg-bg border border-ln rounded-[16px] p-4 flex items-center gap-4">
-              <div className="w-10 h-10 bg-so text-br rounded-[12px] flex items-center justify-center shrink-0"><Wallet className="w-5 h-5" /></div>
-              <div>
-                <p className="text-[11px] font-bold text-mu uppercase tracking-wider mb-0.5">Pemasukan Bulan Ini</p>
-                <p className="text-[16px] font-extrabold text-br leading-tight">{formatRupiah(stats.incomeThisMonth)}</p>
-              </div>
-            </div>
+          {/* Preferensi Operasional */}
+          <div className="pb-6 border-b border-ln space-y-4">
+            <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider">Preferensi Operasional</h2>
+            <ToggleRow
+              label="Tampilkan struk otomatis"
+              description="Buka pratinjau struk langsung setelah transaksi kasir selesai"
+              icon={<ReceiptText className="w-4 h-4" />}
+              checked={autoReceipt}
+              onChange={handleToggleReceipt}
+            />
+            <ToggleRow
+              label="Notifikasi stok menipis"
+              description="Tampilkan penanda jumlah barang dengan stok hampir habis"
+              icon={<Bell className="w-4 h-4" />}
+              checked={lowStockAlert}
+              onChange={handleToggleStock}
+            />
           </div>
-        </div>
 
-        {/* ===================== MENU NAVIGASI PROFIL ===================== */}
-        {loading ? (
-          <div className="animate-pulse bg-card border border-ln h-64 rounded-[22px] w-full" />
-        ) : (
-          <div className="bg-card border border-ln shadow-sm rounded-[22px] p-2 sm:p-3 divide-y divide-ln">
-            <MenuListItem 
-              href="/profile/warung" 
-              icon={<Store className="w-5 h-5 text-br" />} 
-              iconBg="bg-so border border-br/20" 
-              title="Informasi Warung" 
-              description="Nama warung, alamat, nomor HP, dan jam operasional" 
-            />
-            <MenuListItem 
-              href="/profile/pengaturan" 
-              icon={<Settings className="w-5 h-5 text-br" />} 
-              iconBg="bg-so border border-br/20" 
-              title="Pengaturan" 
-              description="Kasbon, aplikasi, dan cadangan data" 
-            />
-            <MenuListItem 
-              href="/profile/security" 
-              icon={<ShieldCheck className="w-5 h-5 text-rd" />} 
-              iconBg="bg-rs border border-rd/20" 
-              title="Keamanan" 
-              description="Ubah password dan keluar akun" 
-            />
-            <MenuListItem 
-              href="/profile/tentang" 
-              icon={<Info className="w-5 h-5 text-ink" />} 
-              iconBg="bg-bg border border-ln" 
-              title="Tentang & Bantuan" 
-              description="Versi aplikasi, panduan, dan kontak developer" 
-            />
+          {/* Cadangan Data */}
+          <div className="space-y-3">
+            <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider">Cadangan Data</h2>
+            <p className="text-[13px] text-mu leading-relaxed">
+              Unduh seluruh catatan pemasukan dan pengeluaran Anda ke file Microsoft Excel (`.xlsx`).
+            </p>
+            {feedback && (
+              <div className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-[13px] font-medium border ${
+                feedback.type === 'success'
+                  ? 'bg-so border-br/20 text-br'
+                  : 'bg-rs border-rd/20 text-rd'
+              }`}>
+                {feedback.type === 'success'
+                  ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  : <AlertCircle className="w-4 h-4 shrink-0" />}
+                <span>{feedback.text}</span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleBackupExcel}
+              disabled={exporting}
+              className="inline-flex items-center justify-center gap-2 bg-br hover:bg-dk text-white rounded-xl px-4 py-2.5 text-[13.5px] font-semibold transition-colors disabled:opacity-50"
+            >
+              {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {exporting ? 'Menyiapkan File...' : 'Unduh Cadangan Excel'}
+            </button>
           </div>
-        )}
+        </SettingsLayout>
       </div>
     </DashboardShell>
   )

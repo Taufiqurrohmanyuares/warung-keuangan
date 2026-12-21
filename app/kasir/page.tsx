@@ -209,16 +209,20 @@ export default function KasirPage() {
       }
 
       stempel.show('Terjual')
-      setReceiptData({
-        storeName: 'Warung Keuangan',
-        items: cart.map((i) => ({ name: i.name, qty: i.qty, price: i.price })),
-        total,
-        date: new Date(),
-        transactionId: result.transaction_id,
-        paymentMethod: result.payment_method,
-        paidAmount: result.paid_amount,
-        changeAmount: result.change_amount,
-      })
+      const autoReceipt = typeof window === 'undefined' || localStorage.getItem('warungpos_auto_receipt') !== 'false'
+      const savedStoreName = (typeof window !== 'undefined' && localStorage.getItem('warung_shop_name')) || 'WarungPOS'
+      if (autoReceipt) {
+        setReceiptData({
+          storeName: savedStoreName,
+          items: cart.map((i) => ({ name: i.name, qty: i.qty, price: i.price })),
+          total,
+          date: new Date(),
+          transactionId: result.transaction_id,
+          paymentMethod: result.payment_method,
+          paidAmount: result.paid_amount,
+          changeAmount: result.change_amount,
+        })
+      }
       setCart([])
       setStep('cart')
       setPaidAmountInput('')
@@ -327,7 +331,7 @@ export default function KasirPage() {
                 ))}
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-card border border-ln rounded-[18px] py-14 flex flex-col items-center justify-center text-center px-4">
+              <div className="bg-card border border-ln rounded-xl py-14 flex flex-col items-center justify-center text-center px-4">
                 <Package className="h-10 w-10 text-mu mb-2 opacity-50" />
                 <p className="text-ink font-bold text-sm">Barang tidak ditemukan</p>
                 <p className="text-mu text-xs mt-1">Pastikan Anda sudah menambahkan produk di menu Stok.</p>
@@ -358,7 +362,7 @@ export default function KasirPage() {
 
           {/* ===================== KOLOM KANAN: KERANJANG & PEMBAYARAN ===================== */}
           <div className="lg:col-span-1 sticky top-6">
-            <div className="bg-card border border-ln rounded-[18px] p-5 shadow-sm">
+            <div className="bg-card border border-ln rounded-xl p-5 shadow-sm">
 
               {step === 'cart' ? (
                 <>
@@ -425,7 +429,7 @@ export default function KasirPage() {
 
                       <button
                         onClick={goToPayment}
-                        className="w-full flex items-center justify-center gap-2 bg-br hover:brightness-110 text-white rounded-[14px] py-3.5 text-sm font-bold transition-all shadow-[0_6px_14px_rgba(30,155,80,0.25)]"
+                        className="w-full flex items-center justify-center gap-2 bg-br hover:bg-dk text-white rounded-[14px] py-3.5 text-sm font-bold transition-all"
                       >
                         <ShoppingCart className="w-4 h-4" /> Lanjut ke Pembayaran
                       </button>
@@ -530,7 +534,7 @@ export default function KasirPage() {
                   <button
                     onClick={handleCheckout}
                     disabled={isCheckingOut || !canConfirmPayment}
-                    className="w-full flex items-center justify-center gap-2 bg-br hover:brightness-110 text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 shadow-[0_6px_14px_rgba(30,155,80,0.25)]"
+                    className="w-full flex items-center justify-center gap-2 bg-br hover:bg-dk text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50"
                   >
                     {isCheckingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     {isCheckingOut ? 'Memproses...' : 'Selesaikan & Bayar'}

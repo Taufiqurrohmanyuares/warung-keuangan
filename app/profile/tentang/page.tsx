@@ -19,10 +19,10 @@ export default function TentangPage() {
 
   return (
     <DashboardShell>
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 w-full">
+      <div className="w-full">
         
-        <div className="mb-6">
-          <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 bg-white hover:bg-gray-50 px-4 py-2 rounded-xl border border-gray-200 shadow-sm transition-all">
+        <div className="mb-5">
+          <Link href="/profile" className="inline-flex items-center gap-2 text-xs font-semibold text-mu hover:text-ink bg-card hover:bg-bg px-3.5 py-2 rounded-lg border border-ln transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Kembali ke Profil
           </Link>
@@ -32,37 +32,37 @@ export default function TentangPage() {
           title="Tentang & Bantuan"
           subtitle="Informasi aplikasi dan pusat bantuan"
           tipTitle="Terima Kasih!"
-          tipIcon={<Heart className="w-5 h-5 text-red-500" />}
+          tipIcon={<Heart className="w-4 h-4 text-rd" />}
           tip="Aplikasi ini dirancang khusus untuk membantu pemilik warung dan UMKM mendigitalisasi pencatatan keuangan menjadi lebih rapi dan efisien."
         >
-          <div className="pb-8 border-b border-gray-100 mb-8">
-            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Bantuan</h2>
-            <div className="space-y-3">
-              <ActionButton icon={<HelpCircle className="w-4 h-4 text-gray-500" />} label="Panduan Penggunaan" onClick={handleOpenDocs} />
-              <ActionButton icon={<MessageCircle className="w-4 h-4 text-gray-500" />} label="FAQ (Tanya Jawab)" onClick={handleOpenDocs} />
-              <ActionButton icon={<Mail className="w-4 h-4 text-gray-500" />} label="Hubungi Developer" onClick={() => handleEmail('Pertanyaan seputar Buku Warung')} />
-              <ActionButton icon={<Send className="w-4 h-4 text-gray-500" />} label="Kirim Masukan & Saran" onClick={() => handleEmail('Saran Fitur Buku Warung')} />
+          <div className="pb-6 border-b border-ln mb-6">
+            <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider mb-3.5">Bantuan</h2>
+            <div className="space-y-2.5">
+              <ActionButton icon={<HelpCircle className="w-4 h-4 text-mu" />} label="Panduan Penggunaan" onClick={handleOpenDocs} />
+              <ActionButton icon={<MessageCircle className="w-4 h-4 text-mu" />} label="FAQ (Tanya Jawab)" onClick={handleOpenDocs} />
+              <ActionButton icon={<Mail className="w-4 h-4 text-mu" />} label="Hubungi Developer" onClick={() => handleEmail('Pertanyaan seputar WarungPOS')} />
+              <ActionButton icon={<Send className="w-4 h-4 text-mu" />} label="Kirim Masukan & Saran" onClick={() => handleEmail('Saran Fitur WarungPOS')} />
             </div>
           </div>
 
           <div>
-            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Tentang Aplikasi</h2>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between p-4 bg-gray-50/50 rounded-xl border border-gray-100">
-                <span className="text-gray-500 font-medium">Nama Aplikasi</span>
-                <span className="font-bold text-gray-900">Buku Warung</span>
+            <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider mb-3.5">Tentang Aplikasi</h2>
+            <div className="divide-y divide-ln border border-ln rounded-lg overflow-hidden text-sm">
+              <div className="flex items-center justify-between px-4 py-3 bg-card">
+                <span className="text-mu font-medium">Nama Aplikasi</span>
+                <span className="font-bold text-ink">WarungPOS</span>
               </div>
-              <div className="flex items-center justify-between p-4 bg-gray-50/50 rounded-xl border border-gray-100">
-                <span className="text-gray-500 font-medium">Versi Rilis</span>
-                <span className="font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">v1.0.0</span>
+              <div className="flex items-center justify-between px-4 py-3 bg-card">
+                <span className="text-mu font-medium">Versi Rilis</span>
+                <span className="font-mono text-xs font-bold text-br bg-so px-2.5 py-1 rounded-md">v1.0.0</span>
               </div>
-              <div className="flex items-center justify-between p-4 bg-gray-50/50 rounded-xl border border-gray-100">
-                <span className="text-gray-500 font-medium">Developer</span>
-                <span className="font-bold text-gray-900">Taufiqurrohman Yuares</span>
+              <div className="flex items-center justify-between px-4 py-3 bg-card">
+                <span className="text-mu font-medium">Developer</span>
+                <span className="font-bold text-ink">Taufiqurrohman Yuares</span>
               </div>
-              <div className="flex items-center justify-between p-4 bg-gray-50/50 rounded-xl border border-gray-100">
-                <span className="text-gray-500 font-medium">Update Terakhir</span>
-                <span className="font-bold text-gray-900">Juli 2026</span>
+              <div className="flex items-center justify-between px-4 py-3 bg-card">
+                <span className="text-mu font-medium">Update Terakhir</span>
+                <span className="font-bold text-ink">Juli 2026</span>
               </div>
             </div>
           </div>

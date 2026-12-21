@@ -1,40 +1,54 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
+import { checkRateLimit, escapeCsvCell } from '@/lib/security'
+import { todayWIB } from '@/lib/date'
 
 export async function GET() {
   const supabase = await createClient()
-  
-  // Ambil semua transaksi beserta nama kategorinya, urutkan dari yang terbaru
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const rl = checkRateLimit(`export-csv:${user.id}`, 10, 60_000)
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak permintaan ekspor. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+    )
+  }
+
   const { data, error } = await supabase
     .from('transactions')
     .select('id, type, amount, note, occurred_at, categories(name)')
+    .eq('user_id', user.id)
     .eq('is_voided', false)
     .order('occurred_at', { ascending: false })
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 })
+    return NextResponse.json({ error: 'Gagal mengambil data transaksi' }, { status: 500 })
   }
 
-  // Siapkan baris pertama (Header CSV)
   let csv = 'Tanggal,Tipe,Kategori,Nominal,Catatan\n'
-  
-  // Looping data transaksi menjadi format CSV
-  data?.forEach(row => {
-    const date = row.occurred_at
+
+  data?.forEach((row) => {
+    const date = escapeCsvCell(row.occurred_at)
     const type = row.type === 'income' ? 'Pemasukan' : 'Pengeluaran'
-    // Cek apakah ada relasi kategori, jika tidak pakai tanda strip
-    const category = (row.categories as any)?.name || '-'
-    const amount = row.amount
-    // Hapus koma pada catatan agar tidak merusak format kolom CSV
-    const note = row.note ? row.note.replace(/,/g, ' ') : '-'
-    
+    const category = escapeCsvCell((row.categories as any)?.name || '-')
+    const amount = Number(row.amount) || 0
+    const note = escapeCsvCell(row.note || '-')
+
     csv += `${date},${type},${category},${amount},${note}\n`
   })
 
-  // Set HTTP Headers agar peramban langsung mengunduhnya sebagai file CSV
+  const today = todayWIB()
   const headers = new Headers()
-  headers.set('Content-Type', 'text/csv')
-  headers.set('Content-Disposition', 'attachment; filename=riwayat_transaksi_warung.csv')
+  headers.set('Content-Type', 'text/csv; charset=utf-8')
+  headers.set('Content-Disposition', `attachment; filename="riwayat-transaksi-${today}.csv"`)
+  headers.set('Cache-Control', 'no-store')
 
   return new NextResponse(csv, { status: 200, headers })
 }

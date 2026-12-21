@@ -2,60 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 1. Variabel Warna & Tema dari Prototype HTML */
+/* 1. Variabel Warna & Tema — Modern Bright UMKM POS */
 :root {
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  
-  /* Palette Tema Terang */
-  --bg: #F3F7F4;       /* Background utama */
-  --card: #fff;        /* Background kartu/elemen */
-  --ink: #10261C;      /* Teks utama (gelap) */
-  --mu: #64806F;       /* Teks muted/sekunder */
-  --ln: #E1EBE4;       /* Garis/Border */
-  --br: #1E9B50;       /* Warna Utama (Brand/Hijau) */
-  --dk: #0F4C3A;       /* Hijau Gelap (Header/Gradien) */
-  --gd: #FDB827;       /* Emas/Kuning (Pengeluaran) */
-  --so: #E8F5EC;       /* Hijau sangat muda (Hover/Soft) */
-  --rd: #DC2626;       /* Merah (Peringatan/Negatif) */
-  --rs: #FEECEC;       /* Merah pudar (Background Peringatan) */
-  --am: #FFF6DD;       /* Kuning pudar (Warning/Tipis) */
+
+  /* Palette Tema Terang — selaras dengan logo WarungPOS */
+  --bg: #F8FAFC;       /* Latar bersih & terang */
+  --card: #FFFFFF;     /* Kartu putih bersih */
+  --ink: #0F172A;      /* Teks utama navy gelap */
+  --mu: #64748B;       /* Teks sekunder lembut */
+  --ln: #E2E8F0;       /* Garis batas halus */
+  --br: #0284C7;       /* Biru cerah khas logo WarungPOS */
+  --dk: #0369A1;       /* Biru lebih dalam untuk hover/aktif */
+  --gd: #F59E0B;       /* Kuning/oranye tenda warung */
+  --so: #E0F2FE;       /* Biru muda lembut untuk hover/badge */
+  --rd: #DC2626;       /* Merah tegas */
+  --rs: #FEF2F2;       /* Latar merah lembut */
+  --am: #FFFBEB;       /* Latar kuning lembut */
 }
 
 /* Palette Tema Gelap (Otomatis menyesuaikan preferensi sistem) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0A1711;
-    --card: #112219;
-    --ink: #EAF5EE;
-    --mu: #9DB8A9;
-    --ln: #1F3A2D;
-    --so: #173528;
-    --rs: #3A1B1B;
-    --am: #3A3114;
+    --bg: #0B1120;
+    --card: #111827;
+    --ink: #F8FAFC;
+    --mu: #94A3B8;
+    --ln: #1E293B;
+    --br: #0EA5E9;
+    --dk: #0284C7;
+    --so: #0C2D48;
+    --rs: #3B1219;
+    --am: #33250B;
   }
 }
 
 /* Palette Tema Gelap (Manual via tombol toggle) */
 :root[data-theme="dark"] {
-  --bg: #0A1711;
-  --card: #112219;
-  --ink: #EAF5EE;
-  --mu: #9DB8A9;
-  --ln: #1F3A2D;
-  --so: #173528;
-  --rs: #3A1B1B;
-  --am: #3A3114;
+  --bg: #0B1120;
+  --card: #111827;
+  --ink: #F8FAFC;
+  --mu: #94A3B8;
+  --ln: #1E293B;
+  --br: #0EA5E9;
+  --dk: #0284C7;
+  --so: #0C2D48;
+  --rs: #3B1219;
+  --am: #33250B;
 }
 
-/* 2. Base Styles (Penerapan Font, Body, dan Reset Elemen) */
+/* 2. Base Styles */
 @layer base {
   html {
     scroll-padding-top: env(safe-area-inset-top, 0px);
     height: 100%;
   }
-  
+
   * {
     box-sizing: border-box;
   }
@@ -67,9 +71,9 @@
     flex-direction: column;
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     font-size: 14px;
-    @apply antialiased; /* Dipertahankan dari file lama */
+    @apply antialiased;
   }
 
   button {
@@ -78,13 +82,12 @@
     cursor: pointer;
   }
 
-  /* Standar gaya icon SVG dari prototype */
   svg {
     width: 20px;
     height: 20px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 1.85;
     stroke-linecap: round;
     stroke-linejoin: round;
     flex: none;
@@ -93,9 +96,13 @@
 
 /* 3. Utilitas Tambahan */
 @layer utilities {
-  /* Memastikan angka keuangan rata kanan / mudah dibaca selayaknya aplikasi kasir */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  .bg-ledger-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 }
 

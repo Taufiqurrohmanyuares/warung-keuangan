@@ -1,4 +1,4 @@
-# Catatan Keuangan Warung
+# WarungPOS
 
 Aplikasi sederhana untuk pemilik warung/toko kecil mencatat pemasukan & pengeluaran harian.
 

@@ -139,8 +139,8 @@ export default function TutupKasirPage() {
           <div className="animate-pulse space-y-4">
             <div className="h-8 bg-card border border-ln rounded-[14px] w-1/3" />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="h-72 bg-card border border-ln rounded-[22px]" />
-              <div className="h-72 bg-card border border-ln rounded-[22px]" />
+              <div className="h-72 bg-card border border-ln rounded-xl" />
+              <div className="h-72 bg-card border border-ln rounded-xl" />
             </div>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function TutupKasirPage() {
 
         {summary.already_closed && summary.closing ? (
           /* ===================== KONDISI SUDAH DITUTUP ===================== */
-          <div className="bg-card border border-ln rounded-[22px] p-6 shadow-sm max-w-xl mx-auto">
+          <div className="bg-card border border-ln rounded-xl p-6 shadow-sm max-w-xl mx-auto">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-ln">
               <div className="w-10 h-10 rounded-[12px] bg-so text-br flex items-center justify-center"><Lock className="w-5 h-5" /></div>
               <div>
@@ -238,7 +238,7 @@ export default function TutupKasirPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
             {/* KOLOM KIRI: Ringkasan Hari Ini */}
-            <div className="bg-card border border-ln rounded-[22px] p-6 shadow-sm space-y-4">
+            <div className="bg-card border border-ln rounded-xl p-6 shadow-sm space-y-4">
               <h2 className="text-[17px] font-extrabold text-ink m-0 pb-3 border-b border-ln">Ringkasan hari ini</h2>
 
               <div className="space-y-4 pt-1">
@@ -265,7 +265,7 @@ export default function TutupKasirPage() {
             </div>
 
             {/* KOLOM KANAN: Hitung Kas di Laci */}
-            <form onSubmit={handleSubmit} className="bg-card border border-ln rounded-[22px] p-6 shadow-sm space-y-5">
+            <form onSubmit={handleSubmit} className="bg-card border border-ln rounded-xl p-6 shadow-sm space-y-5">
               <h2 className="text-[17px] font-extrabold text-ink m-0 pb-3 border-b border-ln">Hitung kas di laci</h2>
 
               <div>
@@ -326,7 +326,7 @@ export default function TutupKasirPage() {
               <button
                 type="submit"
                 disabled={submitting || countedCash === ''}
-                className="w-full flex items-center justify-center gap-2 bg-br hover:brightness-110 text-white rounded-[14px] py-4 text-sm font-bold transition-all disabled:opacity-50 shadow-[0_6px_14px_rgba(30,155,80,0.25)]"
+                className="w-full flex items-center justify-center gap-2 bg-br hover:bg-dk text-white rounded-[14px] py-4 text-sm font-bold transition-all disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
                 {submitting ? 'Memproses...' : 'Tutup Kasir'}

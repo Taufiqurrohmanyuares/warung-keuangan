@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { todayWIB, monthRangeStr } from '@/lib/date'
+import { checkRateLimit, isValidMonthStr } from '@/lib/security'
 
 function formatRupiah(n: number) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
@@ -14,17 +15,28 @@ export async function GET(request: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+    const rl = checkRateLimit(`ai-insight:${user.id}`, 5, 10 * 60_000)
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Batas permintaan ringkasan AI tercapai. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+      )
+    }
+
     const apiKey = process.env.GEMINI_API_KEY
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'GEMINI_API_KEY belum diatur di server. Tambahkan dulu di file .env / pengaturan environment variable.' },
+        { error: 'GEMINI_API_KEY belum diatur di server.' },
         { status: 500 }
       )
     }
 
     const { searchParams } = new URL(request.url)
-    const monthParam = searchParams.get('month')
-    const [yearStr, monthStr] = (monthParam || todayWIB().slice(0, 7)).split('-')
+    const monthParam = searchParams.get('month') || todayWIB().slice(0, 7)
+    if (!isValidMonthStr(monthParam)) {
+      return NextResponse.json({ error: 'Format bulan tidak valid (gunakan YYYY-MM)' }, { status: 400 })
+    }
+    const [yearStr, monthStr] = monthParam.split('-')
     const year = Number(yearStr)
     const month = Number(monthStr)
     const { from, to } = monthRangeStr(year, month)
@@ -111,16 +123,19 @@ Data keuangan warung bulan ${monthLabel}:
 Sebutkan tren untung dibanding bulan lalu (naik/turun, kira-kira berapa persen), sebutkan barang paling laris kalau ada datanya, dan tutup dengan satu saran praktis singkat yang relevan buat pemilik warung.`
 
     const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.7,
             maxOutputTokens: 2048,
-        },
+          },
         }),
       }
     )

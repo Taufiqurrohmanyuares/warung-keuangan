@@ -149,19 +149,19 @@ export default function DashboardPage() {
     <DashboardShell>
       <div className="w-full">
         {/* ===================== HEADER ===================== */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-[24px] font-extrabold tracking-tight text-ink m-0">Dashboard Keuangan </h1>
-            <p className="text-mu mt-1 text-[14px]">{todayLabel}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-mu mb-1">{todayLabel}</p>
+            <h1 className="text-[24px] sm:text-[26px] font-extrabold tracking-tight text-ink m-0 leading-tight">Ringkasan Keuangan</h1>
           </div>
           <div className="flex items-center gap-2 pb-1 sm:pb-0">
             <button 
               onClick={handleDownloadReport}
               disabled={isExporting || loading}
-              className="flex items-center gap-2 bg-card border border-ln rounded-xl px-3.5 h-10 font-bold text-[14px] text-ink whitespace-nowrap hover:bg-so hover:text-br hover:border-br transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 bg-card border border-ln rounded-lg px-3.5 h-9 font-semibold text-[13px] text-ink whitespace-nowrap hover:bg-so hover:text-br hover:border-br/40 transition-colors disabled:opacity-50"
             >
               {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-              <span className="hidden sm:inline">{isExporting ? 'Membuat...' : 'Unduh Laporan'}</span>
+              <span className="hidden sm:inline">{isExporting ? 'Membuat...' : 'Unduh Excel'}</span>
             </button>
             <div className="relative">
                <input
@@ -171,8 +171,8 @@ export default function DashboardPage() {
                   onChange={(e) => setSelectedMonth(e.target.value)}
                   className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                 />
-                <button className="flex items-center gap-2 bg-card border border-ln rounded-xl px-3.5 h-10 font-bold text-[14px] text-ink whitespace-nowrap hover:bg-so hover:text-br hover:border-br transition-colors">
-                  {getMonthLabel(selectedMonth)} <ChevronDown className="w-4 h-4" />
+                <button className="flex items-center gap-2 bg-card border border-ln rounded-lg px-3.5 h-9 font-semibold text-[13px] text-ink whitespace-nowrap hover:bg-so hover:text-br hover:border-br/40 transition-colors">
+                  {getMonthLabel(selectedMonth)} <ChevronDown className="w-4 h-4 text-mu" />
                 </button>
             </div>
           </div>
@@ -180,71 +180,88 @@ export default function DashboardPage() {
 
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
-             <div className="md:col-span-2 h-48 bg-card rounded-[18px]"></div>
-             <div className="h-48 bg-card rounded-[18px]"></div>
+             <div className="md:col-span-2 h-48 bg-card border border-ln rounded-xl"></div>
+             <div className="h-48 bg-card border border-ln rounded-xl"></div>
           </div>
         ) : (
           <>
             {/* ===================== ROW 1: KARTU UTAMA & PERINGATAN ===================== */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
               
-              {/* Kartu Hero Laba Bersih */}
-              <div className="lg:col-span-2 bg-gradient-to-br from-[#1E9B50] to-[#0F4C3A] text-white rounded-[18px] p-[18px] relative overflow-hidden">
-                <div className="absolute -right-12 -top-12 w-[190px] h-[190px] border-[14px] border-white/10 rounded-full" />
-                <div className="relative z-10">
-                  <small className="opacity-85 font-semibold text-[14px] block">Laba bersih bulan {getMonthLabel(selectedMonth)}</small>
-                  <div className="text-[32px] md:text-[40px] font-extrabold tracking-tight mt-1 mb-1 tabular-nums">
+              {/* Kartu Ledger Laba Bersih */}
+              <div className="lg:col-span-2 bg-card border border-ln border-t-2 border-t-br rounded-xl overflow-hidden flex flex-col justify-between">
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-mu">
+                      Laba Bersih · {getMonthLabel(selectedMonth)}
+                    </span>
+                    {data?.netProfit !== undefined && data.netProfit !== 0 && (
+                      <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                        data.netProfit > 0 ? 'bg-so text-br' : 'bg-rs text-rd'
+                      }`}>
+                        <TrendingUp className="w-3 h-3" />
+                        {data.netProfit > 0 ? 'Surplus' : 'Defisit'}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[32px] sm:text-[38px] font-bold tracking-tight text-ink font-mono tabular-nums leading-none">
                     {formatRupiah(data?.netProfit || 0)}
                   </div>
-                  
-                  {data?.netProfit && data.netProfit > 0 ? (
-                    <span className="inline-flex items-center bg-white/15 rounded-full px-2.5 py-1 text-[12px] font-bold">
-                      <TrendingUp className="w-3 h-3 mr-1" /> Profit Positif
-                    </span>
-                  ) : (
-                    <span className="inline-block h-6"></span>
-                  )}
+                </div>
 
-                  <div className="grid grid-cols-2 gap-2.5 mt-4">
-                    <div className="bg-white/10 rounded-[14px] p-2.5 backdrop-blur-sm">
-                      <small className="opacity-85 block text-[12px]">Pemasukan</small>
-                      <b className="text-[16px] block tabular-nums">{formatRupiah(data?.totalIncome || 0)}</b>
+                <div className="grid grid-cols-2 border-t border-ln divide-x divide-ln bg-bg/40">
+                  <div className="px-5 py-3.5 sm:px-6">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-mu">
+                      <span className="w-2 h-2 rounded-full bg-br inline-block" />
+                      Pemasukan
                     </div>
-                    <div className="bg-white/10 rounded-[14px] p-2.5 backdrop-blur-sm">
-                      <small className="opacity-85 block text-[12px]">Pengeluaran</small>
-                      <b className="text-[16px] block tabular-nums">{formatRupiah(data?.totalExpense || 0)}</b>
+                    <b className="text-[16px] sm:text-[18px] font-bold text-ink block font-mono tabular-nums mt-1">
+                      {formatRupiah(data?.totalIncome || 0)}
+                    </b>
+                  </div>
+                  <div className="px-5 py-3.5 sm:px-6">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-mu">
+                      <span className="w-2 h-2 rounded-full bg-rd inline-block" />
+                      Pengeluaran
                     </div>
+                    <b className="text-[16px] sm:text-[18px] font-bold text-ink block font-mono tabular-nums mt-1">
+                      {formatRupiah(data?.totalExpense || 0)}
+                    </b>
                   </div>
                 </div>
               </div>
 
-              {/* Kartu Perlu Perhatian (Judul dikunci di atas) */}
-              <div className="bg-card border border-ln rounded-[18px] p-[18px] flex flex-col">
-                <h3 className="font-bold text-[15px] mb-3 text-ink shrink-0">Perlu perhatian</h3>
+              {/* Kartu Perlu Perhatian */}
+              <div className="bg-card border border-ln rounded-xl p-5 flex flex-col">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-mu mb-3.5 shrink-0">Perlu Perhatian</h3>
                 
                 <div className="space-y-2.5 flex-1">
-                  {/* 1. Peringatan Stok (Hanya muncul jika ada barang menipis) */}
                   {lowStockItems.length > 0 && (
-                    <div className="flex gap-2.5 items-center p-2.5 rounded-[12px] bg-rs">
-                      <AlertTriangle className="w-5 h-5 text-rd shrink-0" />
-                      <div className="text-[13px] text-ink leading-tight min-w-0">
+                    <div className="flex gap-3 items-start p-3 rounded-lg bg-rs border border-rd/15">
+                      <AlertTriangle className="w-4 h-4 text-rd shrink-0 mt-0.5" />
+                      <div className="text-[13px] text-ink leading-snug min-w-0">
                         <b className="block font-bold truncate">{lowStockItems.length} barang stok menipis</b>
-                        <span className="text-mu block mt-0.5 truncate">
+                        <span className="text-mu text-[12px] block mt-0.5 truncate">
                           {lowStockItems.map(item => item.name).join(', ')}
                         </span>
                       </div>
                     </div>
                   )}
 
-                  {/* 2. Peringatan Kasbon */}
-                  <div className={`flex gap-2.5 items-center p-2.5 rounded-[12px] ${data?.totalDebtRemaining && data.totalDebtRemaining > 0 ? 'bg-am' : 'bg-so'}`}>
-                    <BookOpenCheck className={`w-5 h-5 shrink-0 ${data?.totalDebtRemaining && data.totalDebtRemaining > 0 ? 'text-[#9a6b00]' : 'text-br'}`} />
-                    <div className="text-[13px] text-ink leading-tight min-w-0">
+                  <div className={`flex gap-3 items-start p-3 rounded-lg border ${
+                    data?.totalDebtRemaining && data.totalDebtRemaining > 0
+                      ? 'bg-am border-gd/20'
+                      : 'bg-bg/60 border-ln'
+                  }`}>
+                    <BookOpenCheck className={`w-4 h-4 shrink-0 mt-0.5 ${
+                      data?.totalDebtRemaining && data.totalDebtRemaining > 0 ? 'text-gd' : 'text-br'
+                    }`} />
+                    <div className="text-[13px] text-ink leading-snug min-w-0">
                       <b className="block font-bold">Piutang Kasbon</b>
-                      <span className="text-mu block mt-0.5 truncate">
+                      <span className="text-mu text-[12px] block mt-0.5 truncate font-mono tabular-nums">
                         {data?.totalDebtRemaining && data.totalDebtRemaining > 0 
-                          ? `Ada tunggakan sebesar ${formatRupiah(data.totalDebtRemaining)}` 
-                          : 'Semua pelanggan lunas 👍'}
+                          ? `Tunggakan ${formatRupiah(data.totalDebtRemaining)}` 
+                          : 'Semua pelanggan lunas'}
                       </span>
                     </div>
                   </div>
@@ -253,21 +270,23 @@ export default function DashboardPage() {
 
             </div>
 
-            {/* ===================== BANNER AI ===================== */}
-            <div className="bg-so rounded-[18px] p-4 flex flex-col sm:flex-row sm:items-center gap-3.5 mb-4 border border-transparent">
-              <Sparkles className="w-6 h-6 text-br shrink-0" />
+            {/* ===================== RINGKASAN ANALISIS ===================== */}
+            <div className="bg-card border border-ln border-l-[3px] border-l-br rounded-xl px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3.5 mb-4">
+              <div className="w-8 h-8 rounded-lg bg-so text-br flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
               
-              <div className="flex-1 text-[14px] text-mu m-0 leading-relaxed min-w-0">
+              <div className="flex-1 text-[13.5px] text-mu m-0 leading-relaxed min-w-0">
                  {insightLoading ? (
-                    <span className="flex items-center gap-2 text-ink font-medium"><Loader2 className="w-4 h-4 animate-spin text-br" /> AI sedang menyusun laporan...</span>
+                    <span className="flex items-center gap-2 text-ink font-medium"><Loader2 className="w-4 h-4 animate-spin text-br" /> Menyusun ringkasan laporan...</span>
                  ) : insightError ? (
                     <span className="text-rd font-medium">{insightError}</span>
                  ) : insight ? (
                     <span className="text-ink font-medium">{insight}</span>
                  ) : (
                    <>
-                     <b className="text-ink">Ringkasan AI</b><br/>
-                     Minta AI merangkum laporan bulan ini dalam beberapa kalimat.
+                     <b className="text-ink font-bold">Catatan Analisis Bulanan</b>
+                     <span className="block text-[12.5px] text-mu">Buat ringkasan singkat performa arus kas bulan ini secara otomatis.</span>
                    </>
                  )}
               </div>
@@ -275,10 +294,10 @@ export default function DashboardPage() {
               <button 
                 onClick={generateInsight}
                 disabled={insightLoading}
-                className="bg-br text-white font-bold text-[14px] px-3.5 h-10 rounded-[12px] flex items-center gap-2 whitespace-nowrap shadow-[0_6px_14px_rgba(30,155,80,0.25)] hover:brightness-110 transition-all shrink-0 disabled:opacity-60"
+                className="bg-ink text-card font-semibold text-[13px] px-3.5 h-9 rounded-lg flex items-center gap-2 whitespace-nowrap hover:opacity-90 transition-opacity shrink-0 disabled:opacity-50"
               >
-                {insight ? <RefreshCw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />} 
-                {insight ? 'Buat Ulang' : 'Buat Ringkasan'}
+                {insight ? <RefreshCw className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />} 
+                {insight ? 'Perbarui' : 'Buat Ringkasan'}
               </button>
             </div>
 
@@ -286,42 +305,42 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               
               {/* Area Grafik */}
-              <div className="lg:col-span-2 bg-card border border-ln rounded-[18px] p-[18px]">
-                <div className="flex justify-between items-center mb-1.5">
-                  <h3 className="font-bold text-[15px] m-0 text-ink">Grafik Bulan {getMonthLabel(selectedMonth)}</h3>
+              <div className="lg:col-span-2 bg-card border border-ln rounded-xl p-5">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-mu m-0">Arus Kas · {getMonthLabel(selectedMonth)}</h3>
                 </div>
-                <div className="mt-2 -ml-5">
+                <div className="mt-2 -ml-3">
                    <DashboardCharts data={chartData} />
                 </div>
               </div>
 
-              {/* Aktivitas Terbaru (Dinamis dari Supabase) */}
-              <div className="bg-card border border-ln rounded-[18px] p-[18px] flex flex-col h-full max-h-[400px]">
-                <div className="flex justify-between items-center mb-2 shrink-0">
-                  <h3 className="font-bold text-[15px] m-0 text-ink">Aktivitas terbaru</h3>
-                  <a href="/transactions" className="text-br text-[12px] font-bold hover:underline">Semua</a>
+              {/* Aktivitas Terbaru */}
+              <div className="bg-card border border-ln rounded-xl p-5 flex flex-col h-full max-h-[400px]">
+                <div className="flex justify-between items-center mb-3 shrink-0">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-mu m-0">Aktivitas Terbaru</h3>
+                  <a href="/transactions" className="text-br text-[12px] font-semibold hover:underline">Lihat semua</a>
                 </div>
 
-                <div className="flex-1 overflow-y-auto pr-1 space-y-0 divide-y divide-ln">
+                <div className="flex-1 overflow-y-auto pr-1 divide-y divide-ln">
                   {data?.recentTransactions.length === 0 ? (
                     <div className="flex items-center justify-center h-full text-mu text-sm py-8">
                       Belum ada aktivitas transaksi.
                     </div>
                   ) : (
                     data?.recentTransactions.map((tx) => (
-                      <div key={tx.id} className="flex items-center gap-3 py-[11px]">
-                        <div className={`w-[36px] h-[36px] rounded-[11px] flex items-center justify-center shrink-0 ${
+                      <div key={tx.id} className="flex items-center gap-3 py-2.5">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           tx.type === 'income' ? 'bg-so text-br' : 'bg-rs text-rd'
                         }`}>
-                          {tx.type === 'income' ? <ArrowDownLeft className="w-[20px] h-[20px]" /> : <ArrowUpRight className="w-[20px] h-[20px]" />}
+                          {tx.type === 'income' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <b className="block text-[14px] text-ink truncate">
+                          <b className="block text-[13.5px] font-semibold text-ink truncate">
                             {tx.note || (tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran')}
                           </b>
-                          <small className="block text-mu text-[12px] truncate mt-0.5">{formatDate(tx.occurred_at)}</small>
+                          <small className="block text-mu text-[11.5px] truncate mt-0.5">{formatDate(tx.occurred_at)}</small>
                         </div>
-                        <span className={`font-extrabold text-[14px] shrink-0 ${tx.type === 'income' ? 'text-br' : 'text-rd'}`}>
+                        <span className={`font-mono font-bold text-[13px] tabular-nums shrink-0 ${tx.type === 'income' ? 'text-br' : 'text-rd'}`}>
                           {tx.type === 'income' ? '+' : '-'}{formatRupiah(tx.amount)}
                         </span>
                       </div>

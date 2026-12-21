@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isNonNegativeFiniteNumber, isValidUUID } from '@/lib/security'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
+    if (!isValidUUID(id)) {
+      return NextResponse.json({ error: 'ID produk tidak valid' }, { status: 400 })
+    }
+
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -12,12 +17,41 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const { stock, barcode, cost_price, price, name, unit } = body
 
     const updates: Record<string, any> = {}
-    if (stock !== undefined) updates.stock = stock
-    if (barcode !== undefined) updates.barcode = barcode ? String(barcode).trim() : null
-    if (cost_price !== undefined) updates.cost_price = Number(cost_price) || 0
-    if (price !== undefined) updates.price = Number(price) || 0
-    if (name !== undefined) updates.name = name
-    if (unit !== undefined) updates.unit = unit
+    if (stock !== undefined) {
+      if (!isNonNegativeFiniteNumber(stock)) {
+        return NextResponse.json({ error: 'Stok tidak boleh negatif' }, { status: 400 })
+      }
+      updates.stock = Math.floor(Number(stock))
+    }
+    if (barcode !== undefined) {
+      updates.barcode = barcode ? String(barcode).trim().slice(0, 64) : null
+    }
+    if (cost_price !== undefined) {
+      if (!isNonNegativeFiniteNumber(cost_price)) {
+        return NextResponse.json({ error: 'Harga modal tidak valid' }, { status: 400 })
+      }
+      updates.cost_price = Number(cost_price)
+    }
+    if (price !== undefined) {
+      if (!isNonNegativeFiniteNumber(price)) {
+        return NextResponse.json({ error: 'Harga jual tidak valid' }, { status: 400 })
+      }
+      updates.price = Number(price)
+    }
+    if (name !== undefined) {
+      const cleanName = String(name).trim().slice(0, 120)
+      if (!cleanName) return NextResponse.json({ error: 'Nama produk wajib diisi' }, { status: 400 })
+      updates.name = cleanName
+    }
+    if (unit !== undefined) {
+      const cleanUnit = String(unit).trim().slice(0, 32)
+      if (!cleanUnit) return NextResponse.json({ error: 'Satuan produk wajib diisi' }, { status: 400 })
+      updates.unit = cleanUnit
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'Tidak ada data yang diperbarui' }, { status: 400 })
+    }
 
     const { error } = await supabase
       .from('products')
@@ -33,6 +67,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     return NextResponse.json({ success: true })
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error('Update product error:', error)
+    return NextResponse.json({ error: 'Gagal memperbarui produk' }, { status: 500 })
   }
 }

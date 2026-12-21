@@ -179,7 +179,7 @@ export default function DebtsPage() {
           </div>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center justify-center gap-2 bg-br hover:brightness-110 text-white px-4 py-2.5 rounded-[14px] text-[14px] font-bold transition-all shadow-[0_6px_14px_rgba(30,155,80,0.25)] shrink-0"
+            className="flex items-center justify-center gap-2 bg-br hover:bg-dk text-white px-4 py-2.5 rounded-[14px] text-[14px] font-bold transition-all shrink-0"
           >
             <Plus className="w-4 h-4" /> Kasbon Baru
           </button>
@@ -187,24 +187,24 @@ export default function DebtsPage() {
 
         {/* ===================== RINGKASAN (KPI) ===================== */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm">
+          <div className="bg-card border border-ln rounded-xl p-4 shadow-sm">
             <span className="text-xs font-bold text-mu uppercase tracking-wider block mb-1">Total piutang</span>
             <p className="text-[22px] font-extrabold text-rd">{formatRupiah(summary.totalPiutang)}</p>
           </div>
           
-          <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm">
+          <div className="bg-card border border-ln rounded-xl p-4 shadow-sm">
             <span className="text-xs font-bold text-mu uppercase tracking-wider block mb-1">Pelanggan</span>
             <p className="text-[22px] font-extrabold text-ink">{summary.jumlahPelanggan}</p>
           </div>
 
-          <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm">
+          <div className="bg-card border border-ln rounded-xl p-4 shadow-sm">
             <span className="text-xs font-bold text-mu uppercase tracking-wider block mb-1">Lewat tempo</span>
             <p className="text-[22px] font-extrabold text-rd">{summary.jumlahTelat}</p>
           </div>
         </div>
 
         {/* ===================== FILTER & PENCARIAN ===================== */}
-        <div className="bg-card border border-ln rounded-[18px] p-4 shadow-sm mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="bg-card border border-ln rounded-xl p-4 shadow-sm mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="relative w-full sm:w-[380px]">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mu w-4 h-4" />
             <input
@@ -242,11 +242,11 @@ export default function DebtsPage() {
         {loadingData ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="animate-pulse bg-card border border-ln h-20 rounded-[18px] w-full"></div>
+              <div key={i} className="animate-pulse bg-card border border-ln h-20 rounded-xl w-full"></div>
             ))}
           </div>
         ) : displayedDebts.length === 0 ? (
-          <div className="bg-card border border-ln rounded-[18px] py-16 flex flex-col items-center justify-center text-center px-4">
+          <div className="bg-card border border-ln rounded-xl py-16 flex flex-col items-center justify-center text-center px-4">
             <CheckCircle2 className="h-10 w-10 text-br mb-2 opacity-50" />
             <p className="text-ink font-bold text-sm">Tidak ada catatan kasbon</p>
             <p className="text-mu text-xs mt-1">Belum ada data pelanggan yang cocok dengan filter Anda.</p>
@@ -272,7 +272,7 @@ export default function DebtsPage() {
               return (
                 <div
                   key={debt.id}
-                  className="bg-card border border-ln rounded-[18px] p-4 sm:px-6 sm:py-4 shadow-sm grid grid-cols-1 sm:grid-cols-12 items-center gap-3 transition-all hover:border-br/50"
+                  className="bg-card border border-ln rounded-xl p-4 sm:px-6 sm:py-4 shadow-sm grid grid-cols-1 sm:grid-cols-12 items-center gap-3 transition-all hover:border-br/50"
                 >
                   {/* Kolom Nama */}
                   <div className="sm:col-span-4">
@@ -336,7 +336,7 @@ export default function DebtsPage() {
                           handlePay(debt.id, sisaUtang)
                         }}
                         disabled={debt.status === 'paid'}
-                        className="bg-br hover:brightness-110 text-white px-3.5 py-2 rounded-[10px] text-xs font-bold transition-all shadow-sm disabled:opacity-40"
+                        className="bg-br hover:bg-dk text-white px-3.5 py-2 rounded-[10px] text-xs font-bold transition-all shadow-sm disabled:opacity-40"
                       >
                         {debt.status === 'paid' ? 'Lunas' : 'Catat Bayar'}
                       </button>
@@ -351,7 +351,7 @@ export default function DebtsPage() {
         {/* ===================== MODAL KASBON BARU ===================== */}
         {isModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-card border border-ln rounded-[22px] w-full max-w-lg p-6 shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-card border border-ln rounded-xl w-full max-w-lg p-6 shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
               <div className="flex items-center justify-between mb-5 pb-3 border-b border-ln">
                 <h2 className="text-[18px] font-extrabold text-ink m-0">Kasbon baru</h2>
                 <button 
@@ -425,7 +425,7 @@ export default function DebtsPage() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full mt-2 bg-br hover:brightness-110 text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 flex justify-center items-center gap-2 shadow-[0_6px_14px_rgba(30,155,80,0.25)]"
+                  className="w-full mt-2 bg-br hover:bg-dk text-white rounded-[14px] py-3.5 text-sm font-bold transition-all disabled:opacity-50 flex justify-center items-center gap-2"
                 >
                   {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                   {isPending ? 'Menyimpan...' : 'Simpan Kasbon'}

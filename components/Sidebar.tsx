@@ -65,24 +65,32 @@ export default function Sidebar() {
   const [moreOpen, setMoreOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [lowStockItems, setLowStockItems] = useState<LowStockItem[]>([])
+  const [lowStockAlertEnabled, setLowStockAlertEnabled] = useState(true)
   const [shopName, setShopName] = useState('')
 
   const fetchLowStock = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
-    
-    const fetchedName = (user.user_metadata?.nama_toko as string) || user.email?.split('@')[0] || ''
+
+    const [{ data: profile }, { data }] = await Promise.all([
+      supabase.from('profiles').select('nama_toko').eq('id', user.id).single(),
+      supabase
+        .from('products')
+        .select('id, name, stock, unit')
+        .eq('user_id', user.id)
+        .lte('stock', LOW_STOCK_THRESHOLD)
+        .order('stock', { ascending: true }),
+    ])
+
+    const fetchedName =
+      profile?.nama_toko ||
+      (user.user_metadata?.nama_toko as string) ||
+      user.email?.split('@')[0] ||
+      ''
     if (fetchedName) {
       setShopName(fetchedName)
       localStorage.setItem('warung_shop_name', fetchedName)
     }
-
-    const { data } = await supabase
-      .from('products')
-      .select('id, name, stock, unit')
-      .eq('user_id', user.id)
-      .lte('stock', LOW_STOCK_THRESHOLD)
-      .order('stock', { ascending: true })
 
     setLowStockItems(data || [])
   }, [supabase])
@@ -91,6 +99,7 @@ export default function Sidebar() {
     if (typeof window !== 'undefined') {
       const savedName = localStorage.getItem('warung_shop_name')
       if (savedName) setShopName(savedName)
+      setLowStockAlertEnabled(localStorage.getItem('warungpos_low_stock_alert') !== 'false')
     }
     fetchLowStock()
     setMoreOpen(false)
@@ -116,11 +125,11 @@ export default function Sidebar() {
   const moreActive = MORE_ITEMS.some((i) => isActive(pathname, i.href))
 
   const logo = (
-    <div className="flex items-center gap-1.5">
-      <LogoIcon className="w-12 h-auto shrink-0" />
-      <div className="hidden lg:flex flex-col justify-center mt-0.5">
-        <p className="font-extrabold text-ink text-[14px] leading-tight whitespace-nowrap">Warung Keuangan</p>
-        <p className="text-[11px] font-semibold text-mu leading-tight truncate max-w-[120px]">{shopName || 'Memuat...'}</p>
+    <div className="flex items-center gap-2">
+      <LogoIcon className="w-10 h-auto shrink-0" />
+      <div className="hidden lg:flex flex-col justify-center">
+        <p className="font-extrabold text-ink text-[15px] tracking-tight leading-none whitespace-nowrap">WarungPOS</p>
+        <p className="text-[11px] font-medium text-mu leading-tight truncate max-w-[128px] mt-1">{shopName || 'Memuat...'}</p>
       </div>
     </div>
   )
@@ -133,7 +142,7 @@ export default function Sidebar() {
         aria-label="Notifikasi stok"
       >
         <Bell className={`w-5 h-5 transition-colors ${notifOpen ? 'text-br' : 'text-ink'}`} />
-        {lowStockItems.length > 0 && (
+        {lowStockAlertEnabled && lowStockItems.length > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-rd text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-card">
             {badge}
           </span>
@@ -192,7 +201,7 @@ export default function Sidebar() {
         <div className="flex items-center justify-between h-[60px] px-4">
           <div className="flex items-center gap-2.5">
             <LogoIcon className="w-9 h-9 shrink-0" />
-            <span className="font-extrabold text-[16px] text-ink">Warung Keuangan</span>
+            <span className="font-extrabold text-[16px] text-ink">WarungPOS</span>
           </div>
           {notifBell}
         </div>
@@ -212,11 +221,11 @@ export default function Sidebar() {
 
         <Link href="/kasir" aria-label="Kasir" className="flex-1 flex flex-col items-center group">
           <span
-            className={`-mt-8 w-[56px] h-[56px] rounded-full flex items-center justify-center text-white border-4 border-bg shadow-[0_8px_18px_rgba(30,155,80,0.3)] transition-transform active:scale-95 duration-200 ${
-              isActive(pathname, '/kasir') ? 'bg-dk' : 'bg-br group-hover:brightness-110'
+            className={`-mt-7 w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-white border-[3px] border-bg shadow-sm transition-transform active:scale-95 duration-150 ${
+              isActive(pathname, '/kasir') ? 'bg-dk' : 'bg-br group-hover:bg-dk'
             }`}
           >
-            <ShoppingCart className="w-6 h-6" />
+            <ShoppingCart className="w-5 h-5" />
           </span>
           <span className={`text-[11px] font-bold mt-1 ${isActive(pathname, '/kasir') ? 'text-br' : 'text-mu'}`}>Kasir</span>
         </Link>
@@ -288,18 +297,18 @@ export default function Sidebar() {
 
       {/* ============ TABLET (Rail) & DESKTOP (Sidebar Penuh) ============ */}
       <aside className="hidden md:flex md:flex-col fixed inset-y-0 left-0 w-20 lg:w-[248px] bg-card border-r border-ln z-40">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-2 px-3 lg:px-3 pt-5 pb-4 lg:h-[80px] lg:py-0 shrink-0">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-2 px-3 lg:px-4 pt-5 pb-4 lg:h-[72px] lg:py-0 border-b border-ln shrink-0">
           {logo}
           {notifBell}
         </div>
 
-        <nav className="flex-1 px-3 pb-4 overflow-y-auto overscroll-contain" aria-label="Menu utama">
+        <nav className="flex-1 px-2.5 lg:px-3 py-3 overflow-y-auto overscroll-contain" aria-label="Menu utama">
           {NAV_GROUPS.map((group) => (
-            <div key={group.title} className="mb-2">
-              <p className="hidden lg:block px-3.5 pt-3 pb-1.5 text-[10.5px] font-extrabold tracking-[0.08em] text-mu uppercase">
+            <div key={group.title} className="mb-3">
+              <p className="hidden lg:block px-3 pt-2 pb-1.5 text-[10.5px] font-bold tracking-[0.08em] text-mu/80 uppercase">
                 {group.title}
               </p>
-              <div className="space-y-1 pt-2 lg:pt-0">
+              <div className="space-y-0.5 pt-1 lg:pt-0">
                 {group.items.map(({ href, label, icon: Icon }) => {
                   const active = isActive(pathname, href)
                   return (
@@ -308,17 +317,20 @@ export default function Sidebar() {
                       href={href}
                       title={label}
                       aria-current={active ? 'page' : undefined}
-                      className={`relative flex items-center justify-center lg:justify-start gap-3.5 h-[44px] lg:px-4 rounded-[12px] text-[14px] font-semibold transition-all duration-200 group ${
+                      className={`relative flex items-center justify-center lg:justify-start gap-3 h-[40px] lg:px-3 rounded-lg text-[13.5px] transition-colors duration-150 group ${
                         active
-                          ? 'bg-br text-white shadow-[0_6px_14px_rgba(30,155,80,0.25)]'
-                          : 'text-mu hover:bg-so hover:text-br'
+                          ? 'bg-so text-br font-bold'
+                          : 'text-mu font-medium hover:bg-bg hover:text-ink'
                       }`}
                     >
-                      <Icon className={`w-5 h-5 shrink-0 transition-transform ${active ? '' : 'group-hover:scale-110'}`} />
+                      {active && (
+                        <span className="hidden lg:block absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-br" />
+                      )}
+                      <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-br' : 'text-mu group-hover:text-ink'}`} />
                       <span className="hidden lg:inline flex-1 truncate">{label}</span>
                       
-                      {href === '/products' && lowStockItems.length > 0 && (
-                        <span className="absolute lg:static top-1 right-1 min-w-[18px] h-[18px] px-1 bg-rd text-white text-[10px] font-extrabold rounded-full flex items-center justify-center shadow-sm">
+                      {href === '/products' && lowStockAlertEnabled && lowStockItems.length > 0 && (
+                        <span className="absolute lg:static top-1 right-1 min-w-[18px] h-[18px] px-1 bg-rd text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                           {badge}
                         </span>
                       )}
@@ -330,19 +342,19 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        <div className="border-t border-ln p-3 lg:p-4 flex flex-col lg:flex-row items-center justify-between gap-2 shrink-0">
-          <div className="hidden lg:flex items-center gap-2 flex-1 min-w-0">
-            <div className="w-[32px] h-[32px] rounded-[10px] bg-dk text-white flex items-center justify-center font-extrabold shrink-0 shadow-sm text-[14px]">
+        <div className="border-t border-ln p-3 lg:px-4 lg:py-3.5 flex flex-col lg:flex-row items-center justify-between gap-2 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 flex-1 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-ink text-card flex items-center justify-center font-bold shrink-0 text-[13px]">
               {(shopName || 'W').charAt(0).toUpperCase()}
             </div>
-            <p className="text-[13px] font-bold text-ink truncate leading-tight flex-1">{shopName || 'Memuat...'}</p>
+            <p className="text-[13px] font-semibold text-ink truncate leading-tight flex-1">{shopName || 'Memuat...'}</p>
           </div>
           <button
             onClick={handleLogout}
             title="Keluar"
-            className="w-10 h-10 lg:w-auto lg:h-[32px] lg:px-2.5 flex items-center justify-center gap-1.5 rounded-[10px] text-[12px] font-bold text-rd hover:bg-rs hover:text-red-700 transition-colors shrink-0"
+            className="w-9 h-9 lg:w-auto lg:h-8 lg:px-2.5 flex items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold text-mu hover:bg-rs hover:text-rd transition-colors shrink-0"
           >
-            <LogOut className="w-5 h-5 lg:w-4 lg:h-4" />
+            <LogOut className="w-4 h-4" />
             <span className="hidden lg:inline">Keluar</span>
           </button>
         </div>

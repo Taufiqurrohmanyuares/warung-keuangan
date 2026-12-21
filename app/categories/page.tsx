@@ -150,7 +150,7 @@ export default function CategoriesPage() {
 
           {/* ===================== KOLOM KIRI: FORM KATEGORI BARU ===================== */}
           <div className="lg:col-span-1 sticky top-6">
-            <div className="bg-card border border-ln rounded-[22px] p-6 shadow-sm space-y-5">
+            <div className="bg-card border border-ln rounded-xl p-6 shadow-sm space-y-5">
               <h2 className="text-[17px] font-extrabold text-ink m-0">Kategori baru</h2>
 
               {/* Pilihan Jenis */}
@@ -209,7 +209,7 @@ export default function CategoriesPage() {
                 type="button"
                 onClick={() => handleAdd()}
                 disabled={isPending || !name.trim()}
-                className="w-full bg-br hover:brightness-110 text-white rounded-[14px] py-4 text-sm font-bold transition-all disabled:opacity-50 shadow-[0_6px_14px_rgba(30,155,80,0.25)] flex items-center justify-center gap-2"
+                className="w-full bg-br hover:bg-dk text-white rounded-[14px] py-4 text-sm font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 {isPending ? 'Menambahkan...' : 'Tambah Kategori'}
@@ -221,7 +221,7 @@ export default function CategoriesPage() {
           <div className="lg:col-span-2 space-y-6">
 
             {/* Kotak Pemasukan */}
-            <div className="bg-card border border-ln rounded-[22px] p-6 shadow-sm">
+            <div className="bg-card border border-ln rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-ln">
                 <h3 className="text-[16px] font-extrabold text-ink m-0">Pemasukan</h3>
                 <span className="w-7 h-7 rounded-full bg-so text-br font-extrabold text-xs flex items-center justify-center border border-br/20">
@@ -247,7 +247,7 @@ export default function CategoriesPage() {
             </div>
 
             {/* Kotak Pengeluaran */}
-            <div className="bg-card border border-ln rounded-[22px] p-6 shadow-sm">
+            <div className="bg-card border border-ln rounded-xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-ln">
                 <h3 className="text-[16px] font-extrabold text-ink m-0">Pengeluaran</h3>
                 <span className="w-7 h-7 rounded-full bg-rs text-rd font-extrabold text-xs flex items-center justify-center border border-rd/20">

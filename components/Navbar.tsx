@@ -37,7 +37,7 @@ export default function Navbar() {
               <div className="p-2 bg-blue-600 rounded-lg shadow-sm">
                 <Store className="w-5 h-5 text-white" />
               </div>
-              <span className="font-bold text-gray-900 hidden sm:block">Buku Warung</span>
+              <span className="font-bold text-gray-900 hidden sm:block">WarungPOS</span>
             </div>
 
             {/* Garis Pemisah (Hanya di layar besar) */}
