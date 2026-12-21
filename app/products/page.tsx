@@ -380,43 +380,47 @@ export default function ProductsPage() {
                   return (
                     <div
                       key={p.id}
-                      className={`bg-card border border-ln rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between hover:border-br/50 transition-all ${isDeleting ? 'opacity-50' : ''}`}
+                      className={`bg-card border border-ln rounded-2xl p-3.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between hover:border-br/50 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] transition-all ${isDeleting ? 'opacity-50' : ''}`}
                     >
                       <div>
-                        <div className="flex justify-between items-start gap-2.5 mb-2.5">
-                          <div className="flex items-start gap-3 min-w-0">
-                            <label
-                              title="Ubah foto produk"
-                              className="relative group cursor-pointer shrink-0"
-                            >
-                              <ProductAvatar name={p.name} imageUrl={p.image_url} size="md" />
-                              <span className="absolute inset-0 rounded-xl bg-ink/55 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                {uploadingPhotoId === p.id ? (
-                                  <Loader2 className="w-4 h-4 animate-spin" />
-                                ) : (
+                        {/* Area Foto Produk di Atas */}
+                        <div className="relative mb-3">
+                          <label
+                            title="Klik untuk unggah atau ganti foto produk"
+                            className="block relative group cursor-pointer"
+                          >
+                            <ProductAvatar name={p.name} imageUrl={p.image_url} size="card" />
+                            <span className="absolute inset-0 rounded-xl bg-ink/45 text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-xs font-bold">
+                              {uploadingPhotoId === p.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <>
                                   <Camera className="w-4 h-4" />
-                                )}
-                              </span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => handleUpdateProductPhoto(p.id, e)}
-                                className="hidden"
-                                disabled={uploadingPhotoId === p.id}
-                              />
-                            </label>
-                            <div className="min-w-0">
-                              <h3 className="font-bold text-ink text-[15px] leading-snug mb-0.5 truncate">{p.name}</h3>
-                              <p className="text-[13px] font-bold text-br font-mono tabular-nums">
-                                {Number(p.price) > 0 ? formatRupiah(Number(p.price)) : 'Harga belum diatur'}
-                              </p>
-                            </div>
-                          </div>
+                                  {p.image_url ? 'Ganti Foto' : 'Tambah Foto'}
+                                </>
+                              )}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleUpdateProductPhoto(p.id, e)}
+                              className="hidden"
+                              disabled={uploadingPhotoId === p.id}
+                            />
+                          </label>
                           {p.stock <= LOW_STOCK_THRESHOLD && (
-                            <span className="px-2 py-0.5 bg-rs text-rd text-[10px] uppercase font-extrabold rounded-md shrink-0 border border-rd/20">
+                            <span className="absolute top-2 left-2 px-2 py-0.5 bg-rs text-rd text-[10px] uppercase font-extrabold rounded-md border border-rd/20 shadow-sm">
                               Stok Tipis
                             </span>
                           )}
+                        </div>
+
+                        {/* Nama & Harga sejajar */}
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <h3 className="font-extrabold text-ink text-[15px] leading-snug truncate">{p.name}</h3>
+                          <p className="text-[13.5px] font-extrabold text-br font-mono tabular-nums shrink-0">
+                            {Number(p.price) > 0 ? formatRupiah(Number(p.price)) : 'Belum diatur'}
+                          </p>
                         </div>
 
                         {/* Harga Modal Inline Edit */}

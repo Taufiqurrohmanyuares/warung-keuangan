@@ -32,19 +32,21 @@ export default function ProductAvatar({
 }: {
   name: string
   imageUrl?: string | null
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'card'
   className?: string
 }) {
-  const sizeClass =
-    size === 'sm'
-      ? 'w-10 h-10 rounded-lg text-[12px]'
-      : size === 'lg'
-      ? 'w-14 h-14 rounded-xl text-[16px]'
-      : 'w-11 h-11 rounded-xl text-[13px]'
+  const isCard = size === 'card'
+  const sizeClass = isCard
+    ? 'w-full h-32 sm:h-36 rounded-xl text-[28px]'
+    : size === 'sm'
+    ? 'w-10 h-10 rounded-lg text-[12px]'
+    : size === 'lg'
+    ? 'w-14 h-14 rounded-xl text-[16px]'
+    : 'w-11 h-11 rounded-xl text-[13px]'
 
   if (imageUrl) {
     return (
-      <div className={`relative overflow-hidden border border-ln bg-bg shrink-0 ${sizeClass} ${className}`}>
+      <div className={`relative overflow-hidden border border-ln/80 bg-bg shrink-0 ${sizeClass} ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}

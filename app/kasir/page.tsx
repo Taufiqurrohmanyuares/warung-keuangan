@@ -339,28 +339,83 @@ export default function KasirPage() {
                 <p className="text-mu text-xs mt-1">Pastikan Anda sudah menambahkan produk di menu Stok.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {filteredProducts.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => addToCart(p)}
-                    disabled={p.stock <= 0}
-                    className="bg-card border border-ln rounded-xl p-3 text-left shadow-sm hover:border-br hover:bg-so/40 transition-all disabled:opacity-40 disabled:hover:border-ln disabled:hover:bg-card flex flex-col justify-between"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <ProductAvatar name={p.name} imageUrl={p.image_url} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] font-bold text-ink leading-snug mb-0.5 line-clamp-2">{p.name}</p>
-                        <p className="text-[12px] font-bold text-br font-mono tabular-nums">{formatRupiah(p.price)}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                {filteredProducts.map((p) => {
+                  const inCart = cart.find((c) => c.product_id === p.id)
+                  const outOfStock = p.stock <= 0
+                  const lowStock = p.stock > 0 && p.stock <= 3
+
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={() => !outOfStock && addToCart(p)}
+                      className={`group bg-card border border-ln rounded-2xl p-3 flex flex-col justify-between shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all ${
+                        outOfStock
+                          ? 'opacity-50 cursor-not-allowed'
+                          : 'cursor-pointer hover:border-br/50 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)]'
+                      }`}
+                    >
+                      {/* Area Gambar Atas */}
+                      <div className="relative mb-3">
+                        <ProductAvatar
+                          name={p.name}
+                          imageUrl={p.image_url}
+                          size="card"
+                          className="group-hover:scale-[1.01] transition-transform duration-200"
+                        />
+                        {inCart && (
+                          <span className="absolute top-2 right-2 min-w-[24px] h-6 px-1.5 rounded-full bg-br text-white text-[11px] font-bold flex items-center justify-center shadow-sm font-mono tabular-nums">
+                            {inCart.qty}x
+                          </span>
+                        )}
+                        {outOfStock && (
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-ink/80 text-white text-[10px] font-bold">
+                            Habis
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Nama & Harga sejajar ala kartu referensi */}
+                      <div className="space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-[13.5px] font-extrabold text-ink leading-snug line-clamp-1">
+                            {p.name}
+                          </h3>
+                          <span className="text-[13px] font-extrabold text-br font-mono tabular-nums shrink-0">
+                            {formatRupiah(p.price)}
+                          </span>
+                        </div>
+                        <p className="text-[11.5px] text-mu truncate">
+                          {p.barcode ? `Kode: ${p.barcode}` : `Satuan per ${p.unit}`}
+                        </p>
+                      </div>
+
+                      {/* Bar Bawah: Status Stok & Tombol Tambah */}
+                      <div className="mt-3 pt-2.5 border-t border-ln/60 flex items-center justify-between gap-2">
+                        <span className={`inline-flex items-center gap-1.5 text-[11.5px] font-bold ${
+                          outOfStock || lowStock ? 'text-rd' : 'text-mu'
+                        }`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${
+                            outOfStock || lowStock ? 'bg-rd' : 'bg-emerald-500'
+                          }`} />
+                          {p.stock} {p.unit}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={outOfStock}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            addToCart(p)
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-br hover:bg-dk text-white text-[11.5px] font-bold transition-colors disabled:opacity-40 flex items-center gap-1 shrink-0"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Tambah
+                        </button>
                       </div>
                     </div>
-                    <div className="mt-2.5 pt-2 border-t border-ln/60 flex items-center justify-between">
-                      <span className={`text-[11px] font-bold ${p.stock <= 3 ? 'text-rd' : 'text-mu'}`}>
-                        Stok: {p.stock} {p.unit}
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                  )
+                })}
               </div>
             )}
           </div>
