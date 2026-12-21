@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('warungpos_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('warungpos_theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}var a=localStorage.getItem('warungpos_accent');if(a&&a!=='emerald'){document.documentElement.setAttribute('data-accent',a)}}catch(e){}`,
           }}
         />
       </head>

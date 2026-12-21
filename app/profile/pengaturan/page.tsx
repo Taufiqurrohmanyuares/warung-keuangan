@@ -10,9 +10,19 @@ import {
 } from 'lucide-react'
 
 type ThemeMode = 'system' | 'light' | 'dark'
+type AccentColor = 'emerald' | 'blue' | 'orange' | 'indigo' | 'slate'
+
+const ACCENT_OPTIONS: { id: AccentColor; label: string; hex: string }[] = [
+  { id: 'emerald', label: 'Emerald', hex: '#059669' },
+  { id: 'blue', label: 'Biru', hex: '#2563EB' },
+  { id: 'orange', label: 'Oranye', hex: '#EA580C' },
+  { id: 'indigo', label: 'Indigo', hex: '#4F46E5' },
+  { id: 'slate', label: 'Arang', hex: '#18181B' },
+]
 
 export default function PengaturanPage() {
   const [theme, setTheme] = useState<ThemeMode>('system')
+  const [accent, setAccent] = useState<AccentColor>('emerald')
   const [autoReceipt, setAutoReceipt] = useState(true)
   const [lowStockAlert, setLowStockAlert] = useState(true)
   const [exporting, setExporting] = useState(false)
@@ -20,7 +30,9 @@ export default function PengaturanPage() {
 
   useEffect(() => {
     const savedTheme = (localStorage.getItem('warungpos_theme') as ThemeMode) || 'system'
+    const savedAccent = (localStorage.getItem('warungpos_accent') as AccentColor) || 'emerald'
     setTheme(savedTheme)
+    setAccent(savedAccent)
     setAutoReceipt(localStorage.getItem('warungpos_auto_receipt') !== 'false')
     setLowStockAlert(localStorage.getItem('warungpos_low_stock_alert') !== 'false')
   }, [])
@@ -32,6 +44,16 @@ export default function PengaturanPage() {
       document.documentElement.removeAttribute('data-theme')
     } else {
       document.documentElement.setAttribute('data-theme', next)
+    }
+  }
+
+  function applyAccent(next: AccentColor) {
+    setAccent(next)
+    localStorage.setItem('warungpos_accent', next)
+    if (next === 'emerald') {
+      document.documentElement.removeAttribute('data-accent')
+    } else {
+      document.documentElement.setAttribute('data-accent', next)
     }
   }
 
@@ -95,28 +117,57 @@ export default function PengaturanPage() {
           tipIcon={<SlidersHorizontal className="w-4 h-4 text-br" />}
           tip="Anda dapat mengunduh seluruh riwayat transaksi ke format Excel kapan saja sebagai arsip pembukuan bulanan atau tahunan."
         >
-          {/* Tema Tampilan */}
-          <div className="pb-6 border-b border-ln">
-            <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider mb-3">Tampilan Aplikasi</h2>
-            <div className="grid grid-cols-3 gap-2.5">
-              {themeOptions.map(({ id, label, icon: Icon }) => {
-                const active = theme === id
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => applyTheme(id)}
-                    className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-xl border text-[13px] font-semibold transition-all ${
-                      active
-                        ? 'bg-so border-br text-br font-bold'
-                        : 'bg-bg/50 border-ln text-mu hover:text-ink hover:bg-bg'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{label}</span>
-                  </button>
-                )
-              })}
+          {/* Tema Tampilan & Warna Aksen */}
+          <div className="pb-6 border-b border-ln space-y-5">
+            <div>
+              <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider mb-3">Tampilan Aplikasi</h2>
+              <div className="grid grid-cols-3 gap-2.5">
+                {themeOptions.map(({ id, label, icon: Icon }) => {
+                  const active = theme === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => applyTheme(id)}
+                      className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-3 rounded-xl border text-[13px] font-semibold transition-all ${
+                        active
+                          ? 'bg-so border-br text-br font-bold'
+                          : 'bg-bg/50 border-ln text-mu hover:text-ink hover:bg-bg'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-[11px] font-bold text-mu uppercase tracking-wider mb-3">Warna Utama Web</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {ACCENT_OPTIONS.map(({ id, label, hex }) => {
+                  const active = accent === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => applyAccent(id)}
+                      className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-[12.5px] font-semibold transition-all ${
+                        active
+                          ? 'bg-so border-br text-br font-bold'
+                          : 'bg-bg/50 border-ln text-ink hover:bg-bg'
+                      }`}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10"
+                        style={{ backgroundColor: hex }}
+                      />
+                      <span>{label}</span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
 

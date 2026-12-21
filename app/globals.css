@@ -8,16 +8,16 @@
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* Palette Tema Terang — selaras dengan logo WarungPOS */
+  /* Palette Tema Terang — default Hijau Emerald Segar */
   --bg: #F8FAFC;       /* Latar bersih & terang */
   --card: #FFFFFF;     /* Kartu putih bersih */
-  --ink: #0F172A;      /* Teks utama navy gelap */
+  --ink: #0F172A;      /* Teks utama tegas */
   --mu: #64748B;       /* Teks sekunder lembut */
   --ln: #E2E8F0;       /* Garis batas halus */
-  --br: #0284C7;       /* Biru cerah khas logo WarungPOS */
-  --dk: #0369A1;       /* Biru lebih dalam untuk hover/aktif */
-  --gd: #F59E0B;       /* Kuning/oranye tenda warung */
-  --so: #E0F2FE;       /* Biru muda lembut untuk hover/badge */
+  --br: #059669;       /* Hijau emerald segar */
+  --dk: #047857;       /* Hijau lebih dalam untuk hover/aktif */
+  --gd: #D97706;       /* Amber hangat */
+  --so: #ECFDF5;       /* Hijau muda lembut untuk hover/badge */
   --rd: #DC2626;       /* Merah tegas */
   --rs: #FEF2F2;       /* Latar merah lembut */
   --am: #FFFBEB;       /* Latar kuning lembut */
@@ -31,9 +31,9 @@
     --ink: #F8FAFC;
     --mu: #94A3B8;
     --ln: #1E293B;
-    --br: #0EA5E9;
-    --dk: #0284C7;
-    --so: #0C2D48;
+    --br: #10B981;
+    --dk: #059669;
+    --so: #064E3B;
     --rs: #3B1219;
     --am: #33250B;
   }
@@ -46,11 +46,55 @@
   --ink: #F8FAFC;
   --mu: #94A3B8;
   --ln: #1E293B;
-  --br: #0EA5E9;
-  --dk: #0284C7;
-  --so: #0C2D48;
+  --br: #10B981;
+  --dk: #059669;
+  --so: #064E3B;
   --rs: #3B1219;
   --am: #33250B;
+}
+
+/* Variasi Warna Aksen (dipilih dari menu Pengaturan) */
+:root[data-accent="blue"] {
+  --br: #2563EB;
+  --dk: #1D4ED8;
+  --so: #EFF6FF;
+}
+:root[data-accent="orange"] {
+  --br: #EA580C;
+  --dk: #C2410C;
+  --so: #FFF7ED;
+}
+:root[data-accent="indigo"] {
+  --br: #4F46E5;
+  --dk: #4338CA;
+  --so: #EEF2FF;
+}
+:root[data-accent="slate"] {
+  --br: #18181B;
+  --dk: #09090B;
+  --so: #F4F4F5;
+}
+
+/* Penyesuaian Aksen pada Mode Gelap */
+:root[data-theme="dark"][data-accent="blue"] {
+  --br: #3B82F6;
+  --dk: #2563EB;
+  --so: #172554;
+}
+:root[data-theme="dark"][data-accent="orange"] {
+  --br: #F97316;
+  --dk: #EA580C;
+  --so: #431407;
+}
+:root[data-theme="dark"][data-accent="indigo"] {
+  --br: #6366F1;
+  --dk: #4F46E5;
+  --so: #1E1B4B;
+}
+:root[data-theme="dark"][data-accent="slate"] {
+  --br: #E4E4E7;
+  --dk: #D4D4D8;
+  --so: #27272A;
 }
 
 /* 2. Base Styles */
